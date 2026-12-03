@@ -65,12 +65,13 @@ from the claims, and the session keeps the user. The login starts at `/openidcon
 `docker-compose.oidc.yml` also runs a mock of MitID for the login of citizens, at
 <http://idp-citizen.enter-maps.local.itkdev.dk/>. The project does not use it yet. Its login page has three citizens:
 
-- `citizen-anna`, with all the claims, at the level of assurance `Substantial`.
+- `citizen-anna`, with all the claims.
 - `citizen-bo`, without a name. The login of citizens must not need a name.
-- `citizen-carl`, who is younger than 18, at the level of assurance `High`.
+- `citizen-carl`, who is younger than 18.
 
-The claims have the names of the OIO-SAML 3 attributes, for example `https://data.gov.dk/model/core/eid/cprNumber`. The
-CPR numbers are substitute numbers (day + 60), so they are not the numbers of real persons.
+The claims are `sub`, `name`, `given_name`, `family_name`, `signinname`, `cpr` and `pid`, as in the real provider. The
+mock does not give `cvr` or `acr`. The CPR numbers are substitute numbers (day + 60), so they are not the numbers of
+real persons.
 
 To run the mock on a test server, add `docker-compose.idp-citizen.server.yml` after `docker-compose.server.yml`. Set
 `CITIZEN_IDP_DOMAIN` to a host name that the DNS and the certificate of Traefik cover. Do not use the file on a

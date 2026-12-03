@@ -28,13 +28,21 @@ services:
       - "--user-claims"
       - '{"sub": "colleague", "email": "colleague@example.com", "name": "Kollega", "groups": ["Other"]}'
 
-  # A mock of MitID for the login of citizens, until the project uses MitID.
-  # The claims have the names of the OIO-SAML 3 attributes that NemLog-in
-  # gives. Make sure that the names are correct before the project uses MitID.
+  # A mock of the MitID provider for the login of citizens. The claims are
+  # those in "claims_supported" of the real provider, except "cvr" for
+  # businesses and "acr". The real provider gives a pairwise "sub", so "sub"
+  # is different for each client.
   # docker-compose.idp-citizen.server.yml has the same three citizens for a
   # server. If you change a citizen here, change it there too.
   idp-citizen:
     image: ghcr.io/geigerzaehler/oidc-provider-mock:0.4.8
+    # The real provider has only the scope "openid", and gives the name with
+    # it. The mock gives "name", "given_name" and "family_name" only with the
+    # scope "profile". The entrypoint empties the list of standard claims of
+    # the mock, so the mock gives all the claims with "openid". The list is
+    # internal to the mock. If you change the version of the image, make sure
+    # that this still works.
+    entrypoint: ["python", "-c", "import sys, oidc_provider_mock._app as app; app._STANDARD_CLAIMS.clear(); from oidc_provider_mock.__main__ import run; sys.exit(run())", "--host", "0.0.0.0"]
     container_name: idp-citizen.${COMPOSE_DOMAIN}
     networks:
       - app
@@ -51,10 +59,10 @@ services:
       # A citizen with all the claims. The CPR numbers are substitute numbers
       # (day + 60), so they are not the numbers of real persons.
       - "--user-claims"
-      - '{"sub": "citizen-anna", "https://data.gov.dk/concept/core/nsis/loa": "Substantial", "https://data.gov.dk/model/core/eid/cprUuid": "0b6f2a9e-6f1d-4c55-9a51-3d1f0c5a0001", "https://data.gov.dk/model/core/eid/cprNumber": "6101801234", "https://data.gov.dk/model/core/eid/fullName": "Anna Andersen", "https://data.gov.dk/model/core/eid/firstName": "Anna", "https://data.gov.dk/model/core/eid/lastName": "Andersen", "https://data.gov.dk/model/core/eid/dateOfBirth": "1980-01-01", "https://data.gov.dk/model/core/eid/age": "46"}'
+      - '{"sub": "citizen-anna", "name": "Anna Andersen", "given_name": "Anna", "family_name": "Andersen", "signinname": "citizen-anna", "cpr": "6101801234", "pid": "9208-2002-2-000000000001"}'
       # A citizen without a name. The login must not need a name.
       - "--user-claims"
-      - '{"sub": "citizen-bo", "https://data.gov.dk/concept/core/nsis/loa": "Substantial", "https://data.gov.dk/model/core/eid/cprUuid": "0b6f2a9e-6f1d-4c55-9a51-3d1f0c5a0002", "https://data.gov.dk/model/core/eid/cprNumber": "7505921235", "https://data.gov.dk/model/core/eid/dateOfBirth": "1992-05-15", "https://data.gov.dk/model/core/eid/age": "34"}'
-      # A citizen who is younger than 18, at the level of assurance "High".
+      - '{"sub": "citizen-bo", "signinname": "citizen-bo", "cpr": "7505921235", "pid": "9208-2002-2-000000000002"}'
+      # A citizen who is younger than 18. The CPR number gives the age.
       - "--user-claims"
-      - '{"sub": "citizen-carl", "https://data.gov.dk/concept/core/nsis/loa": "High", "https://data.gov.dk/model/core/eid/cprUuid": "0b6f2a9e-6f1d-4c55-9a51-3d1f0c5a0003", "https://data.gov.dk/model/core/eid/cprNumber": "7003104236", "https://data.gov.dk/model/core/eid/fullName": "Carl Christensen", "https://data.gov.dk/model/core/eid/firstName": "Carl", "https://data.gov.dk/model/core/eid/lastName": "Christensen", "https://data.gov.dk/model/core/eid/dateOfBirth": "2010-03-10", "https://data.gov.dk/model/core/eid/age": "16"}'
+      - '{"sub": "citizen-carl", "name": "Carl Christensen", "given_name": "Carl", "family_name": "Christensen", "signinname": "citizen-carl", "cpr": "7003104236", "pid": "9208-2002-2-000000000003"}'
