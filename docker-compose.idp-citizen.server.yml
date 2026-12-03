@@ -1,20 +1,13 @@
 # A mock of the MitID provider for the login of citizens on a test server.
 # https://github.com/geigerzaehler/oidc-provider-mock
 #
-# Use this file only on a test server. Each person can log in as each citizen.
-# Add the file after docker-compose.server.yml:
-#
-#   docker compose -f docker-compose.server.yml -f docker-compose.idp-citizen.server.yml up -d
-#
 # Set CITIZEN_IDP_DOMAIN to a host name that the DNS and the certificate of
-# Traefik cover, for example enter-maps-idp-citizen.srvitkstgweb02.itkdev.dk.
+# Traefik cover in .env.docker.local
 #
 # The provider is only on the "frontend" network. Thus phpfpm gets to it
 # through Traefik on https, as the browser does. The provider reads
 # X-Forwarded-Proto from Traefik, so the issuer is the https URL for both.
 #
-# The citizens are the same as in docker-compose.oidc.yml. If you change a
-# citizen here, change it there too.
 services:
   idp-citizen:
     image: ghcr.io/geigerzaehler/oidc-provider-mock:0.4.8
