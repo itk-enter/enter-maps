@@ -11,10 +11,6 @@
 services:
   idp-citizen:
     image: ghcr.io/geigerzaehler/oidc-provider-mock:0.4.8
-    # The mock gives "name", "given_name" and "family_name" only with the scope
-    # "profile". The real provider gives them with "openid". See the comment in
-    # docker-compose.oidc.yml.
-    entrypoint: ["python", "-c", "import sys, oidc_provider_mock._app as app; app._STANDARD_CLAIMS.clear(); from oidc_provider_mock.__main__ import run; sys.exit(run())", "--host", "0.0.0.0"]
     restart: unless-stopped
     networks:
       - frontend

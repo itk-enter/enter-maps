@@ -32,17 +32,16 @@ services:
   # those in "claims_supported" of the real provider, except "cvr" for
   # businesses and "acr". The real provider gives a pairwise "sub", so "sub"
   # is different for each client.
+  #
+  # The mock gives "name", "given_name" and "family_name" only with the scope
+  # "profile". The real provider has only the scope "openid", and gives the
+  # names with it. The login asks for "openid email profile", which is the
+  # default of itk-dev/openid-connect-bundle.
+  #
   # docker-compose.idp-citizen.server.yml has the same three citizens for a
   # server. If you change a citizen here, change it there too.
   idp-citizen:
     image: ghcr.io/geigerzaehler/oidc-provider-mock:0.4.8
-    # The real provider has only the scope "openid", and gives the name with
-    # it. The mock gives "name", "given_name" and "family_name" only with the
-    # scope "profile". The entrypoint empties the list of standard claims of
-    # the mock, so the mock gives all the claims with "openid". The list is
-    # internal to the mock. If you change the version of the image, make sure
-    # that this still works.
-    entrypoint: ["python", "-c", "import sys, oidc_provider_mock._app as app; app._STANDARD_CLAIMS.clear(); from oidc_provider_mock.__main__ import run; sys.exit(run())", "--host", "0.0.0.0"]
     container_name: idp-citizen.${COMPOSE_DOMAIN}
     networks:
       - app
