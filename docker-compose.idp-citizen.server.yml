@@ -1,0 +1,47 @@
+# A mock of MitID for the login of citizens on a test server, until the
+# project uses MitID. https://github.com/geigerzaehler/oidc-provider-mock
+#
+# Use this file only on a test server. Each person can log in as each citizen.
+# Add the file after docker-compose.server.yml:
+#
+#   docker compose -f docker-compose.server.yml -f docker-compose.idp-citizen.server.yml up -d
+#
+# Set CITIZEN_IDP_DOMAIN to a host name that the DNS and the certificate of
+# Traefik cover, for example enter-maps-idp-citizen.srvitkstgweb02.itkdev.dk.
+#
+# The provider is only on the "frontend" network. Thus phpfpm gets to it
+# through Traefik on https, as the browser does. The provider reads
+# X-Forwarded-Proto from Traefik, so the issuer is the https URL for both.
+#
+# The citizens are the same as in docker-compose.oidc.yml. If you change a
+# citizen here, change it there too.
+services:
+  idp-citizen:
+    image: ghcr.io/geigerzaehler/oidc-provider-mock:0.4.8
+    restart: unless-stopped
+    networks:
+      - frontend
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=frontend"
+      - "traefik.http.services.${COMPOSE_PROJECT_NAME:?}_idp-citizen.loadbalancer.server.port=80"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen-http.rule=Host(`${CITIZEN_IDP_DOMAIN:?}`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen-http.entrypoints=web"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen-http.middlewares=redirect-to-https"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen.rule=Host(`${CITIZEN_IDP_DOMAIN:?}`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen.entrypoints=websecure"
+    expose:
+      - "80"
+    command:
+      - "--port"
+      - "80"
+      # A citizen with all the claims. The CPR numbers are substitute numbers
+      # (day + 60), so they are not the numbers of real persons.
+      - "--user-claims"
+      - '{"sub": "citizen-anna", "https://data.gov.dk/concept/core/nsis/loa": "Substantial", "https://data.gov.dk/model/core/eid/cprUuid": "0b6f2a9e-6f1d-4c55-9a51-3d1f0c5a0001", "https://data.gov.dk/model/core/eid/cprNumber": "6101801234", "https://data.gov.dk/model/core/eid/fullName": "Anna Andersen", "https://data.gov.dk/model/core/eid/firstName": "Anna", "https://data.gov.dk/model/core/eid/lastName": "Andersen", "https://data.gov.dk/model/core/eid/dateOfBirth": "1980-01-01", "https://data.gov.dk/model/core/eid/age": "46"}'
+      # A citizen without a name. The login must not need a name.
+      - "--user-claims"
+      - '{"sub": "citizen-bo", "https://data.gov.dk/concept/core/nsis/loa": "Substantial", "https://data.gov.dk/model/core/eid/cprUuid": "0b6f2a9e-6f1d-4c55-9a51-3d1f0c5a0002", "https://data.gov.dk/model/core/eid/cprNumber": "7505921235", "https://data.gov.dk/model/core/eid/dateOfBirth": "1992-05-15", "https://data.gov.dk/model/core/eid/age": "34"}'
+      # A citizen who is younger than 18, at the level of assurance "High".
+      - "--user-claims"
+      - '{"sub": "citizen-carl", "https://data.gov.dk/concept/core/nsis/loa": "High", "https://data.gov.dk/model/core/eid/cprUuid": "0b6f2a9e-6f1d-4c55-9a51-3d1f0c5a0003", "https://data.gov.dk/model/core/eid/cprNumber": "7003104236", "https://data.gov.dk/model/core/eid/fullName": "Carl Christensen", "https://data.gov.dk/model/core/eid/firstName": "Carl", "https://data.gov.dk/model/core/eid/lastName": "Christensen", "https://data.gov.dk/model/core/eid/dateOfBirth": "2010-03-10", "https://data.gov.dk/model/core/eid/age": "16"}'

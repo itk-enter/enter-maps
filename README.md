@@ -62,6 +62,20 @@ The login uses [itk-dev/openid-connect-bundle](https://github.com/itk-dev/openid
 authorization code flow with PKCE, and validates the ID token. `src/Security/EmployeeAuthenticator.php` makes the user
 from the claims, and the session keeps the user. The login starts at `/openidconnect/login/employee`.
 
+`docker-compose.oidc.yml` also runs a mock of MitID for the login of citizens, at
+<http://idp-citizen.enter-maps.local.itkdev.dk/>. The project does not use it yet. Its login page has three citizens:
+
+- `citizen-anna`, with all the claims, at the level of assurance `Substantial`.
+- `citizen-bo`, without a name. The login of citizens must not need a name.
+- `citizen-carl`, who is younger than 18, at the level of assurance `High`.
+
+The claims have the names of the OIO-SAML 3 attributes, for example `https://data.gov.dk/model/core/eid/cprNumber`. The
+CPR numbers are substitute numbers (day + 60), so they are not the numbers of real persons.
+
+To run the mock on a test server, add `docker-compose.idp-citizen.server.yml` after `docker-compose.server.yml`. Set
+`CITIZEN_IDP_DOMAIN` to a host name that the DNS and the certificate of Traefik cover. Do not use the file on a
+production server, because each person can log in as each citizen.
+
 The first login of a person makes a `User` in the table `app_user`. A later login finds the same user from the issuer of
 the provider and the `sub` claim, which OpenID Connect keeps the same for a person. Each login updates the name, the
 e-mail and the roles from the ID token. The browser tests log in as `employee` in
