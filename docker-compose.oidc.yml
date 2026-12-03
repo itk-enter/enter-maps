@@ -28,17 +28,16 @@ services:
       - "--user-claims"
       - '{"sub": "colleague", "email": "colleague@example.com", "name": "Kollega", "groups": ["Other"]}'
 
-  # A mock of the MitID provider for the login of citizens. The claims are
-  # those in "claims_supported" of the real provider, except "cvr" for
-  # businesses and "acr". The real provider gives a pairwise "sub", so "sub"
-  # is different for each client.
+  # A mock of the MitID provider for the login of citizens. Each citizen has
+  # only the claims that the project needs: "sub", which does not change
+  # between logins, and "name". One citizen has no name. The real provider
+  # gives a pairwise "sub", so "sub" is different for each client.
   #
-  # The mock gives "name", "given_name" and "family_name" only with the scope
-  # "profile". The real provider has only the scope "openid", and gives the
-  # names with it. The login asks for "openid email profile", which is the
-  # default of itk-dev/openid-connect-bundle.
+  # The mock gives "name" only with the scope "profile". The login asks for
+  # "openid email profile", which is the default of
+  # itk-dev/openid-connect-bundle.
   #
-  # docker-compose.idp-citizen.server.yml has the same three citizens for a
+  # docker-compose.idp-citizen.server.yml has the same citizens for a
   # server. If you change a citizen here, change it there too.
   idp-citizen:
     image: ghcr.io/geigerzaehler/oidc-provider-mock:0.4.8
@@ -55,13 +54,14 @@ services:
     command:
       - "--port"
       - "80"
-      # A citizen with all the claims. The CPR numbers are substitute numbers
-      # (day + 60), so they are not the numbers of real persons.
       - "--user-claims"
-      - '{"sub": "citizen-anna", "name": "Anna Andersen", "given_name": "Anna", "family_name": "Andersen", "signinname": "citizen-anna", "cpr": "6101801234", "pid": "9208-2002-2-000000000001"}'
+      - '{"sub": "citizen-anna", "name": "Anna Andersen"}'
       # A citizen without a name. The login must not need a name.
       - "--user-claims"
-      - '{"sub": "citizen-bo", "signinname": "citizen-bo", "cpr": "7505921235", "pid": "9208-2002-2-000000000002"}'
-      # A citizen who is younger than 18. The CPR number gives the age.
+      - '{"sub": "citizen-bo"}'
       - "--user-claims"
-      - '{"sub": "citizen-carl", "name": "Carl Christensen", "given_name": "Carl", "family_name": "Christensen", "signinname": "citizen-carl", "cpr": "7003104236", "pid": "9208-2002-2-000000000003"}'
+      - '{"sub": "citizen-carl", "name": "Carl Christensen"}'
+      - "--user-claims"
+      - '{"sub": "citizen-dorte", "name": "Dorte Dahl"}'
+      - "--user-claims"
+      - '{"sub": "citizen-erik", "name": "Erik Eriksen"}'

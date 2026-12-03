@@ -63,15 +63,11 @@ authorization code flow with PKCE, and validates the ID token. `src/Security/Emp
 from the claims, and the session keeps the user. The login starts at `/openidconnect/login/employee`.
 
 `docker-compose.oidc.yml` also runs a mock of MitID for the login of citizens, at
-<http://idp-citizen.enter-maps.local.itkdev.dk/>. The project does not use it yet. Its login page has three citizens:
+<http://idp-citizen.enter-maps.local.itkdev.dk/>. The project does not use it yet. Its login page has five citizens:
+`citizen-anna`, `citizen-bo`, `citizen-carl`, `citizen-dorte` and `citizen-erik`.
 
-- `citizen-anna`, with all the claims.
-- `citizen-bo`, without a name. The login of citizens must not need a name.
-- `citizen-carl`, who is younger than 18.
-
-The claims are `sub`, `name`, `given_name`, `family_name`, `signinname`, `cpr` and `pid`, as in the real provider. The
-mock does not give `cvr` or `acr`. The CPR numbers are substitute numbers (day + 60), so they are not the numbers of
-real persons.
+Each citizen has only the claims that the project needs: `sub`, which does not change between logins, and `name`.
+`citizen-bo` has no name, because the login of citizens must not need a name.
 
 To run the mock on a test server, add `docker-compose.idp-citizen.server.yml` after `docker-compose.server.yml`. Set
 `CITIZEN_IDP_DOMAIN` to a host name that the DNS and the certificate of Traefik cover. Do not use the file on a
