@@ -38,6 +38,7 @@ embed:
     "no": Nej
 home:
   title: Enter maps
+  link: Til forsiden
   builder:
     title: Kortbygger
     text: Lav kort med data fra Enter. Vælg datasæt, og bestem, hvordan stederne vises. Kopiér embedkoden, så andre sider kan vise kortet.

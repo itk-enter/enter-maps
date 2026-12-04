@@ -107,6 +107,7 @@ final class ContributionControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextSame('h1', 'Du er logget ud');
         $this->assertSame('/openidconnect/login/citizen', $this->browser->getCrawler()->selectLink('Log ind')->attr('href'));
+        $this->assertSame('/', $this->browser->getCrawler()->selectLink('Til forsiden')->attr('href'));
         $this->browser->request('GET', '/contributions');
         $this->assertResponseRedirects('/openidconnect/login/citizen');
     }
