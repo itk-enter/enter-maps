@@ -62,10 +62,26 @@ The login uses [itk-dev/openid-connect-bundle](https://github.com/itk-dev/openid
 authorization code flow with PKCE, and validates the ID token. `src/Security/EmployeeAuthenticator.php` makes the user
 from the claims, and the session keeps the user. The login starts at `/openidconnect/login/employee`.
 
-The first login of a person makes a `User` in the table `app_user`. A later login finds the same user from the issuer of
-the provider and the `sub` claim, which OpenID Connect keeps the same for a person. Each login updates the name, the
+The first login of an employee makes a `User` in the table `app_user`. A later login finds the same user from the issuer
+of the provider and the `sub` claim, which OpenID Connect keeps the same for a person. Each login updates the name, the
 e-mail and the roles from the ID token. The browser tests log in as `employee` in
 `tests/Browser/global-setup.js`.
+
+### Login of citizens
+
+The project does not have a login of citizens yet. The login will not make a `User`, and the project will not store
+data about the citizen.
+
+`docker-compose.oidc.yml` runs a mock of the MitID provider for this login, at
+<http://idp-citizen.enter-maps.local.itkdev.dk/>. Its login page has five citizens: `citizen-anna`, `citizen-bo`,
+`citizen-carl`, `citizen-dorte` and `citizen-erik`.
+
+Each citizen has only the claims that the project needs: `sub`, which does not change between logins, and `name`.
+`citizen-bo` has no name, because the login of citizens must not need a name.
+
+To run the mock on a test server, add `docker-compose.idp-citizen.server.yml` after `docker-compose.server.yml`. The
+mock is then at `idp-citizen.` followed by `COMPOSE_SERVER_DOMAIN`. Do not use the file on a production server, because
+each person can log in as each citizen.
 
 ### Data from a local Enter
 
