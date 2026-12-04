@@ -79,9 +79,9 @@ data about the citizen.
 Each citizen has only the claims that the project needs: `sub`, which does not change between logins, and `name`.
 `citizen-bo` has no name, because the login of citizens must not need a name.
 
-To run the mock on a test server, add `docker-compose.idp-citizen.server.yml` after `docker-compose.server.yml`. Set
-`CITIZEN_IDP_DOMAIN` to a host name that the DNS and the certificate of Traefik cover. Do not use the file on a
-production server, because each person can log in as each citizen.
+To run the mock on a test server, add `docker-compose.idp-citizen.server.yml` after `docker-compose.server.yml`. The
+mock is then at `idp-citizen.` followed by `COMPOSE_SERVER_DOMAIN`. Do not use the file on a production server, because
+each person can log in as each citizen.
 
 ### Data from a local Enter
 
