@@ -19,6 +19,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 final readonly class CitizenFactory
 {
+    /**
+     * @param string $pseudonymKey the key of the HMAC, from CITIZEN_PSEUDONYM_SECRET. It must not be empty.
+     */
     public function __construct(
         #[Autowire(env: 'CITIZEN_PSEUDONYM_SECRET')]
         private string $pseudonymKey,
@@ -26,6 +29,13 @@ final readonly class CitizenFactory
     }
 
     /**
+     * Makes the Citizen of a login. CitizenAuthenticator calls this method
+     * with the claims of the ID token.
+     *
+     * The Citizen gets the pseudonym of "iss" and "sub", and the name from
+     * "name". If "name" is not there, is empty or is not text, the Citizen has
+     * no name. The method ignores all other claims.
+     *
      * @param array<string, mixed> $claims the claims of the ID token, which the bundle validated
      *
      * @throws \InvalidArgumentException if the claims have no "iss" or no "sub"
@@ -48,10 +58,16 @@ final readonly class CitizenFactory
     }
 
     /**
-     * A line break separates the issuer and the subject, so that two
-     * different pairs cannot give the same text.
+     * Makes the pseudonym: an HMAC-SHA256 of the issuer and the subject, with
+     * the key of the class. A line break separates the issuer and the
+     * subject, so that two different pairs cannot give the same text.
+     *
+     * @param string $issuer  the "iss" claim
+     * @param string $subject the "sub" claim
      *
      * @return non-empty-string 64 hexadecimal characters
+     *
+     * @throws \LogicException if the key is empty
      */
     private function pseudonym(string $issuer, string $subject): string
     {

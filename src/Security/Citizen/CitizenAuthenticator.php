@@ -36,6 +36,11 @@ class CitizenAuthenticator extends OpenIdLoginAuthenticator
      */
     public const string PROVIDER = 'citizen';
 
+    /**
+     * @param OpenIdConfigurationProviderManager $providerManager the providers of the bundle, which validate the callback
+     * @param CitizenFactory                     $citizens        makes the Citizen from the claims
+     * @param UrlGeneratorInterface              $urlGenerator    makes the URLs of the redirects
+     */
     public function __construct(
         OpenIdConfigurationProviderManager $providerManager,
         private readonly CitizenFactory $citizens,
@@ -44,6 +49,19 @@ class CitizenAuthenticator extends OpenIdLoginAuthenticator
         parent::__construct($providerManager);
     }
 
+    /**
+     * Makes the passport of the citizen from the callback of the provider.
+     * The firewall calls this method when supports() accepts the request.
+     *
+     * The bundle validates the ID token, and CitizenFactory makes the Citizen
+     * from its claims. The passport has no credentials, because the provider
+     * checked the login.
+     *
+     * @param Request $request the callback, with "state" and "code" in the query
+     *
+     * @throws CustomUserMessageAuthenticationException if the ID token is not valid, or has no "iss" or no "sub".
+     *                                                  The cause of the failure is the previous exception.
+     */
     public function authenticate(Request $request): Passport
     {
         try {
@@ -57,19 +75,37 @@ class CitizenAuthenticator extends OpenIdLoginAuthenticator
     }
 
     /**
-     * Back to the page that needed the login, or else the list of contributions.
+     * Sends the citizen back to the page that needed the login, or else to
+     * the list of contributions. The firewall calls this method after a login
+     * that is successful.
+     *
+     * @param Request        $request      the callback, with the session that holds the page
+     * @param TokenInterface $token        the token of the citizen who logged in
+     * @param string         $firewallName "citizen"
      */
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): RedirectResponse
     {
         return $this->createTargetPathRedirect($request, $firewallName, $this->urlGenerator->generate('app_contributions'));
     }
 
+    /**
+     * Sends a citizen without a login to the start of the login at the
+     * provider "citizen". The firewall calls this method when a page on
+     * /contributions needs a login.
+     *
+     * @param Request                  $request       the request for the page that needs a login
+     * @param ?AuthenticationException $authException the cause, if there is one. The method does not use it.
+     */
     public function start(Request $request, ?AuthenticationException $authException = null): RedirectResponse
     {
         return new RedirectResponse($this->urlGenerator->generate('itkdev_openid_connect_login', ['providerKey' => self::PROVIDER]));
     }
 
     /**
+     * The providers whose callback this authenticator answers. The bundle
+     * calls this method in supports(). Only "citizen", so that the callback
+     * of the employees never comes here.
+     *
      * @return list<string>
      */
     protected function getSupportedProviderKeys(): array
