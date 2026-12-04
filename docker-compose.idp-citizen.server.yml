@@ -1,0 +1,41 @@
+# A mock of the MitID provider for the login of citizens on a test server.
+# https://github.com/geigerzaehler/oidc-provider-mock
+#
+# The provider is at idp-citizen.${COMPOSE_SERVER_DOMAIN}, as the provider of
+# docker-compose.oidc.yml is at idp-citizen.${COMPOSE_DOMAIN}.
+#
+# The provider is only on the "frontend" network. Thus phpfpm gets to it
+# through Traefik on https, as the browser does. The provider reads
+# X-Forwarded-Proto from Traefik, so the issuer is the https URL for both.
+#
+services:
+  idp-citizen:
+    image: ghcr.io/geigerzaehler/oidc-provider-mock:0.4.8
+    restart: unless-stopped
+    networks:
+      - frontend
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=frontend"
+      - "traefik.http.services.${COMPOSE_PROJECT_NAME:?}_idp-citizen.loadbalancer.server.port=80"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen-http.rule=Host(`idp-citizen.${COMPOSE_SERVER_DOMAIN:?}`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen-http.entrypoints=web"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen-http.middlewares=redirect-to-https"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen.rule=Host(`idp-citizen.${COMPOSE_SERVER_DOMAIN:?}`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen.entrypoints=websecure"
+    expose:
+      - "80"
+    command:
+      - "--port"
+      - "80"
+      - "--user-claims"
+      - '{"sub": "citizen-anna", "name": "Anna Andersen"}'
+      # A citizen without a name. The login must not need a name.
+      - "--user-claims"
+      - '{"sub": "citizen-bo"}'
+      - "--user-claims"
+      - '{"sub": "citizen-carl", "name": "Carl Christensen"}'
+      - "--user-claims"
+      - '{"sub": "citizen-dorte", "name": "Dorte Dahl"}'
+      - "--user-claims"
+      - '{"sub": "citizen-erik", "name": "Erik Eriksen"}'

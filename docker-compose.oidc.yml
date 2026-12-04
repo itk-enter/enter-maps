@@ -27,3 +27,41 @@ services:
       # An employee of the municipality who is not in the group of the builder.
       - "--user-claims"
       - '{"sub": "colleague", "email": "colleague@example.com", "name": "Kollega", "groups": ["Other"]}'
+
+  # A mock of the MitID provider for the login of citizens. Each citizen has
+  # only the claims that the project needs: "sub", which does not change
+  # between logins, and "name". One citizen has no name. The real provider
+  # gives a pairwise "sub", so "sub" is different for each client.
+  #
+  # The mock gives "name" only with the scope "profile". The login asks for
+  # "openid email profile", which is the default of
+  # itk-dev/openid-connect-bundle.
+  #
+  # docker-compose.idp-citizen.server.yml has the same citizens for a
+  # server. If you change a citizen here, change it there too.
+  idp-citizen:
+    image: ghcr.io/geigerzaehler/oidc-provider-mock:0.4.8
+    container_name: idp-citizen.${COMPOSE_DOMAIN}
+    networks:
+      - app
+      - frontend
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=frontend"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}_idp-citizen.rule=Host(`idp-citizen.${COMPOSE_DOMAIN}`)"
+    expose:
+      - "80"
+    command:
+      - "--port"
+      - "80"
+      - "--user-claims"
+      - '{"sub": "citizen-anna", "name": "Anna Andersen"}'
+      # A citizen without a name. The login must not need a name.
+      - "--user-claims"
+      - '{"sub": "citizen-bo"}'
+      - "--user-claims"
+      - '{"sub": "citizen-carl", "name": "Carl Christensen"}'
+      - "--user-claims"
+      - '{"sub": "citizen-dorte", "name": "Dorte Dahl"}'
+      - "--user-claims"
+      - '{"sub": "citizen-erik", "name": "Erik Eriksen"}'
