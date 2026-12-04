@@ -1,10 +1,13 @@
 security:
-    # The users of the builder. EmployeeAuthenticator makes them on the first login.
     providers:
+        # The users of the builder. EmployeeAuthenticator makes them on the first login.
         users:
             entity:
                 class: App\Entity\User
                 property: id
+        # The citizens of /contributions. The project does not store them.
+        citizens:
+            id: App\Security\Citizen\CitizenUserProvider
 
     firewalls:
         dev:
@@ -16,6 +19,17 @@ security:
         public:
             pattern: ^/(embed|data)/
             security: false
+        # The citizens, with the login with MitID. The firewall has its own
+        # context, so a login here does not give access to the builder.
+        citizen:
+            pattern: ^/contributions(/|$)
+            lazy: true
+            provider: citizens
+            custom_authenticators:
+                - App\Security\Citizen\CitizenAuthenticator
+            entry_point: App\Security\Citizen\CitizenAuthenticator
+            logout:
+                path: app_citizen_logout
         main:
             lazy: true
             provider: users
@@ -28,9 +42,17 @@ security:
                 path: app_logout
 
     # The firewalls "dev" and "public" let /embed/, /data/ and /assets/ through
-    # without a login. The front page and the pages of the login are open too.
-    # All other paths need an employee. Only the first rule that matches applies.
+    # without a login. The front page and the pages of the logins are open too.
+    # /contributions needs a citizen, and all other paths need an employee.
+    # Only the first rule that matches applies.
     access_control:
         - { path: ^/$, roles: PUBLIC_ACCESS }
-        - { path: ^/(openidconnect/login/|logged-out$), roles: PUBLIC_ACCESS }
+        - {
+              path: ^/(openidconnect/login/|logged-out$|contributions/logged-out$),
+              roles: PUBLIC_ACCESS,
+          }
+        - {
+              path: ^/contributions(/|$),
+              roles: !php/const App\Security\Citizen\Citizen::ROLE,
+          }
         - { path: ^/, roles: !php/enum App\Entity\Role::EMPLOYEE->value }

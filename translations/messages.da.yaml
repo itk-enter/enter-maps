@@ -42,6 +42,25 @@ home:
     title: Kortbygger
     text: Lav kort med data fra Enter. Vælg datasæt, og bestem, hvordan stederne vises. Kopiér embedkoden, så andre sider kan vise kortet.
     link: Åbn kortbyggeren
+  contributions:
+    title: Mine bidrag
+    text: Log ind med MitID, og se de steder, som du har oprettet eller ændret.
+    link: Se dine bidrag
+contributions:
+  name: Mine bidrag
+  logged_in: Du er logget ind
+  logged_out: Log ind igen for at se dine bidrag.
+  index:
+    title: Mine bidrag
+    list: Dine bidrag
+    new: Nyt bidrag
+    empty: Du har ikke oprettet eller ændret noget endnu.
+    contribution: Bidrag
+    updated: Ændret
+  form:
+    title: Nyt bidrag
+    coming: Formularen kommer her.
+    back: Tilbage til dine bidrag
 builder:
   name: Kortbygger
   skip_link: Spring til indholdet

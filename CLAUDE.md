@@ -13,7 +13,7 @@ Enter maps shows data from [Enter](https://github.com/itk-enter/enter) on maps t
 The design, the phases and the open questions are in `plan.md` in the project root. The file is not in Git, so
 it is possible that it does not exist. If it exists, read it before you start a task.
 
-The project has three parts:
+The project has four parts:
 
 - **The map**, `/embed/{renderer}`. The settings come from the URL (`c`) or from a stored configuration (`{id}`). The
   renderers are `leaflet` and `septima`.
@@ -21,6 +21,8 @@ The project has three parts:
   `MapFormMapper` keeps the parts of `config` that the form does not edit. If you add a field to the form, add its key
   to the known keys of the mapper.
 - **The data proxy**, `/data/{dataSet}.geojson`. It reads from Enter, pages through the results and returns GeoJSON.
+- **The contributions**, `/contributions`. Pages for a citizen who logs in with MitID. The firewall `citizen` has its
+  own context. The project does not store citizens. Use the pseudonym of `Citizen`, never the `sub` claim.
 
 Rules that apply to all parts:
 
@@ -66,6 +68,8 @@ migrations/                        Doctrine migrations for MariaDB
 src/Builder/                       Import, export, embed code, the data sets, the layer defaults and the preview store
 src/Builder/Form/                  The data of the map form, and MapFormMapper between the form and config
 src/Command/                       Console commands, for example app:map-config:import
+src/Controller/CitizenLoginController.php The callback of the login of citizens, its logout and its logged-out page
+src/Controller/ContributionController.php /contributions: the list of the contributions and the page of the form
 src/Controller/BuilderController.php /builder: the list of the maps, the embed code, import, export, delete and restore
 src/Controller/DataController.php  GET /data/{dataSet}.geojson
 src/Controller/EmbedController.php GET /embed/leaflet/{id}
@@ -79,14 +83,16 @@ src/Form/                          The Symfony form types of the map form
 src/MapConfig/                     MapConfigParser, the config value objects and MapConfigurationFactory
 src/Renderer/                      The converter of each renderer, the base maps and the icons
 src/Security/                      The login on itk-dev/openid-connect-bundle: the authenticator, the user and the pages of a denied access
+src/Security/Citizen/              The login of citizens: Citizen, its pseudonym, the authenticator and the user provider
 src/Twig/Components/MapEditor.php  The Live Component of the map form
 tests/Unit/                        Unit tests
 tests/Integration/                 Tests that boot the kernel or send requests
 tests/Support/FakeEnter.php        A fake Enter for tests, on MockHttpClient
 tests/Support/Database.php         Makes an empty SQLite database for a test
-tests/Support/OidcTestLogin.php    Logs a test client in as an employee
+tests/Support/OidcTestLogin.php    Logs a test client in as an employee or a citizen
 tests/Browser/                     Playwright and axe-core tests of the pages, with stubs for services
 templates/builder/                 The pages of the builder
+templates/contributions/           The pages of a citizen on /contributions
 templates/components/              Twig components: Layout, Map, Search, Form, Icon, Heading, Card and Table
 templates/embed/                   The embed page and the page for a map that is not available
 templates/home/                    The front page

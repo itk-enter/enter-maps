@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+* [PR-36](https://github.com/itk-enter/enter-maps/pull/36)
+  Added a login of citizens with MitID in front of `/contributions`, and a link to it on the front page
 * [PR-35](https://github.com/itk-enter/enter-maps/pull/35)
   Added a mock of MitID with five test citizens, for development and a test server
 * [PR-34](https://github.com/itk-enter/enter-maps/pull/34)
