@@ -50,8 +50,7 @@ Mailpit, because the project does not send e-mail.
 ### Login
 
 All pages need a login with OpenID Connect, except the front page `/`, and the map and its data: `/embed/`, `/data/` and
-`/assets/`. Only a user in the group `Employee` can use the builder. Other users get the page "Ingen adgang". The pages
-on `/contributions` need the login of citizens (see below).
+`/assets/`. Only a user in the group `Employee` can use the builder. Other users get the page "Ingen adgang".
 
 `docker-compose.override.yml` includes `docker-compose.oidc.yml`, which runs a mock provider at
 <http://idp-employee.enter-maps.local.itkdev.dk/>. Its login page has two users:
@@ -70,25 +69,8 @@ e-mail and the roles from the ID token. The browser tests log in as `employee` i
 
 ### Login of citizens
 
-A citizen logs in with MitID to see the pages on `/contributions`:
-
-- `/contributions`: the list of the contributions of the citizen. The list is empty, because the project does not read
-  contributions from Enter yet.
-- `/contributions/form`: the page of the form. It shows only a text.
-
-The front page has a link to `/contributions`. The login starts at `/openidconnect/login/citizen`.
-
-The firewall `citizen` in `config/packages/security.yaml` has its own session context. A login of a citizen does not give
-access to the builder, and a login of an employee does not give access to `/contributions`.
-
-The login does not make a `User`, and the project does not store data about the citizen. `src/Security/Citizen/` makes a
-`Citizen` from the claims `iss`, `sub` and `name`, and ignores all other claims. Only the session keeps the `Citizen`.
-Its identifier is a pseudonym: an HMAC-SHA256 of the issuer and `sub`, with the key in `CITIZEN_PSEUDONYM_SECRET`. The
-same citizen gets the same pseudonym at each login. On a server, set a long random key in `.env.local`. If the key
-changes, each citizen gets a new pseudonym.
-
-Set the provider in `CITIZEN_OIDC_METADATA_URL`, `CITIZEN_OIDC_CLIENT_ID` and `CITIZEN_OIDC_CLIENT_SECRET`. The login
-asks for the scopes `openid` and `profile`, in `config/packages/itkdev_openid_connect.yaml`.
+The project does not have a login of citizens yet. The login will not make a `User`, and the project will not store
+data about the citizen.
 
 `docker-compose.oidc.yml` runs a mock of the MitID provider for this login, at
 <http://idp-citizen.enter-maps.local.itkdev.dk/>. Its login page has five citizens: `citizen-anna`, `citizen-bo`,
