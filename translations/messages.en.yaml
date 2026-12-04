@@ -38,6 +38,7 @@ embed:
     "no": "No"
 home:
   title: Enter maps
+  link: Go to the front page
   builder:
     title: Map builder
     text: Make maps with data from Enter. Select the data sets, and set how the places show. Copy the embed code, so that other sites can show the map.
