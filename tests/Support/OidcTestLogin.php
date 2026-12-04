@@ -7,16 +7,19 @@ namespace App\Tests\Support;
 use App\Entity\Role;
 use App\Entity\User;
 use App\Repository\UserRepository;
+use App\Security\Citizen\Citizen;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
- * Logs a test client in as an employee, without the login flow of the
- * provider. The tests of EmployeeAuthenticator test that flow.
+ * Logs a test client in as an employee or a citizen, without the login flow
+ * of the provider. The tests of the authenticators test that flow.
  *
  * Example:
  *
  *     Database::reset($entityManager);
  *     OidcTestLogin::asEmployee($client);
+ *
+ *     OidcTestLogin::asCitizen($client, name: null);
  */
 final class OidcTestLogin
 {
@@ -34,5 +37,17 @@ final class OidcTestLogin
         $client->loginUser($user, 'main');
 
         return $user;
+    }
+
+    /**
+     * Logs the client in as a citizen on the firewall "citizen". The project
+     * does not store citizens, so this needs no database.
+     */
+    public static function asCitizen(KernelBrowser $client, ?string $name = 'Anna Andersen'): Citizen
+    {
+        $citizen = new Citizen(str_repeat('a', 64), $name);
+        $client->loginUser($citizen, 'citizen');
+
+        return $citizen;
     }
 }

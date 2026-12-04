@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+{# The layout of the pages of a citizen: a header, the messages and the #}
+{# content. The header shows the name of the citizen, or a text if the #}
+{# provider did not give a name. It never shows the pseudonym. #}
+
+{% block title %}{{ block('heading') }} · {{ 'contributions.name'|trans }}{% endblock %}
+
+{% block body %}
+    {# A component cannot read the blocks of this template, so the heading #}
+    {# goes into a variable first. #}
+    {% set heading %}{{ block('heading') }}{% endset %}
+    <twig:Layout:SkipLink href="#content">{{ 'builder.skip_link'|trans }}</twig:Layout:SkipLink>
+    <header class="border-b border-line bg-surface-2">
+        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
+            <a href="{{ path('app_contributions') }}" class="font-bold text-ink no-underline">{{ 'contributions.name'|trans }}</a>
+            {% if app.user %}
+                <p class="m-0 flex flex-wrap items-center gap-x-4 text-sm">
+                    <span>{{ app.user.name ?? 'contributions.logged_in'|trans }}</span>
+                    <a href="{{ path('app_citizen_logout') }}" class="text-link underline">{{ 'builder.security.logout'|trans }}</a>
+                </p>
+            {% endif %}
+        </div>
+    </header>
+    <main id="content" aria-labelledby="page-heading" class="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-8">
+        <twig:Heading level="1" size="lg" id="page-heading">{{ heading }}</twig:Heading>
+        <twig:Layout:Flashes />
+        {% block content %}{% endblock %}
+    </main>
+{% endblock %}

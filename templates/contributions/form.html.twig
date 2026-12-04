@@ -1,0 +1,10 @@
+{% extends 'contributions/layout.html.twig' %}
+
+{% block heading %}{{ 'contributions.form.title'|trans }}{% endblock %}
+
+{% block content %}
+    <p class="m-0 max-w-2xl">{{ 'contributions.form.coming'|trans }}</p>
+    <p class="m-0">
+        <a href="{{ path('app_contributions') }}" class="text-link underline">{{ 'contributions.form.back'|trans }}</a>
+    </p>
+{% endblock %}

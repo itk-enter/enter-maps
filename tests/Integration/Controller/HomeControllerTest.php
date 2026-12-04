@@ -21,8 +21,7 @@ final class HomeControllerTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextSame('h1', 'Enter maps');
-        $card = $crawler->filter('main article');
-        $this->assertCount(1, $card);
+        $card = $crawler->filter('main article')->first();
         $this->assertSame('Kortbygger', $card->filter('h2')->text());
         $this->assertSame('/builder', $card->selectLink('Åbn kortbyggeren')->attr('href'));
     }

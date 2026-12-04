@@ -42,6 +42,25 @@ home:
     title: Map builder
     text: Make maps with data from Enter. Select the data sets, and set how the places show. Copy the embed code, so that other sites can show the map.
     link: Open the map builder
+  contributions:
+    title: My contributions
+    text: Log in with MitID, and see the places that you added or changed.
+    link: See your contributions
+contributions:
+  name: My contributions
+  logged_in: You are logged in
+  logged_out: Log in again to see your contributions.
+  index:
+    title: My contributions
+    list: Your contributions
+    new: New contribution
+    empty: You did not add or change a place yet.
+    contribution: Contribution
+    updated: Changed
+  form:
+    title: New contribution
+    coming: The form comes here.
+    back: Back to your contributions
 builder:
   name: Map builder
   skip_link: Skip to the content
