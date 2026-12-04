@@ -16,15 +16,26 @@ use Symfony\Component\Security\Http\Event\LogoutEvent;
 
 final class LogoutListenerTest extends TestCase
 {
-    public function testLogsOutAtTheProvider(): void
+    public function testLogsAnEmployeeOutAtTheProviderOfTheEmployees(): void
     {
         $provider = $this->createMock(OpenIdConfigurationProvider::class);
         $provider->expects($this->once())->method('getEndSessionUrl')->with('https://maps.example.com/logged-out')
             ->willReturn('https://idp.example.com/logout?post_logout_redirect_uri=x');
-        $manager = $this->createStub(OpenIdConfigurationProviderManager::class);
-        $manager->method('getProvider')->willReturn($provider);
+        $manager = $this->createMock(OpenIdConfigurationProviderManager::class);
+        $manager->expects($this->once())->method('getProvider')->with('employee')->willReturn($provider);
 
-        $this->assertSame('https://idp.example.com/logout?post_logout_redirect_uri=x', $this->logout($manager));
+        $this->assertSame('https://idp.example.com/logout?post_logout_redirect_uri=x', $this->logout($manager, 'onEmployeeLogout', 'app_logged_out'));
+    }
+
+    public function testLogsACitizenOutAtTheProviderOfTheCitizens(): void
+    {
+        $provider = $this->createMock(OpenIdConfigurationProvider::class);
+        $provider->expects($this->once())->method('getEndSessionUrl')->with('https://maps.example.com/logged-out')
+            ->willReturn('https://mitid.example.com/logout');
+        $manager = $this->createMock(OpenIdConfigurationProviderManager::class);
+        $manager->expects($this->once())->method('getProvider')->with('citizen')->willReturn($provider);
+
+        $this->assertSame('https://mitid.example.com/logout', $this->logout($manager, 'onCitizenLogout', 'app_citizen_logged_out'));
     }
 
     public function testGoesToThePageOfTheLogoutIfTheProviderIsNotThere(): void
@@ -32,16 +43,20 @@ final class LogoutListenerTest extends TestCase
         $manager = $this->createStub(OpenIdConfigurationProviderManager::class);
         $manager->method('getProvider')->willThrowException(new InvalidProviderException('No provider'));
 
-        $this->assertSame('https://maps.example.com/logged-out', $this->logout($manager));
+        $this->assertSame('https://maps.example.com/logged-out', $this->logout($manager, 'onEmployeeLogout', 'app_logged_out'));
+        $this->assertSame('https://maps.example.com/logged-out', $this->logout($manager, 'onCitizenLogout', 'app_citizen_logged_out'));
     }
 
-    private function logout(OpenIdConfigurationProviderManager $manager): string
+    /**
+     * @param 'onEmployeeLogout'|'onCitizenLogout' $method
+     */
+    private function logout(OpenIdConfigurationProviderManager $manager, string $method, string $loggedOutRoute): string
     {
-        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
-        $urlGenerator->method('generate')->willReturn('https://maps.example.com/logged-out');
+        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+        $urlGenerator->expects($this->once())->method('generate')->with($loggedOutRoute)->willReturn('https://maps.example.com/logged-out');
         $event = new LogoutEvent(new Request(), null);
 
-        new LogoutListener($manager, $urlGenerator)($event);
+        new LogoutListener($manager, $urlGenerator)->{$method}($event);
 
         $response = $event->getResponse();
         $this->assertInstanceOf(RedirectResponse::class, $response);

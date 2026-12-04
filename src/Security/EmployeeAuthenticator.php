@@ -67,4 +67,15 @@ class EmployeeAuthenticator extends OpenIdLoginAuthenticator
     {
         return new RedirectResponse($this->urlGenerator->generate('itkdev_openid_connect_login', ['providerKey' => self::PROVIDER]));
     }
+
+    /**
+     * Only the callback of the provider "employee". The firewall "citizen"
+     * handles the callback of the citizens.
+     *
+     * @return list<string>
+     */
+    protected function getSupportedProviderKeys(): array
+    {
+        return [self::PROVIDER];
+    }
 }

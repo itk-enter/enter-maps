@@ -34,8 +34,7 @@ services:
   # gives a pairwise "sub", so "sub" is different for each client.
   #
   # The mock gives "name" only with the scope "profile". The login asks for
-  # "openid email profile", which is the default of
-  # itk-dev/openid-connect-bundle.
+  # "openid profile" (see config/packages/itkdev_openid_connect.yaml).
   #
   # docker-compose.idp-citizen.server.yml has the same citizens for a
   # server. If you change a citizen here, change it there too.

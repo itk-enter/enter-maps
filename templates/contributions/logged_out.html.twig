@@ -1,0 +1,10 @@
+{% extends 'contributions/layout.html.twig' %}
+
+{% block heading %}{{ 'builder.security.logged_out.title'|trans }}{% endblock %}
+
+{% block content %}
+    <p class="m-0 max-w-2xl">{{ 'contributions.logged_out'|trans }}</p>
+    <p class="m-0">
+        <twig:Form:Button href="{{ path('itkdev_openid_connect_login', {providerKey: constant('App\\Security\\Citizen\\CitizenAuthenticator::PROVIDER')}) }}">{{ 'builder.security.login'|trans }}</twig:Form:Button>
+    </p>
+{% endblock %}

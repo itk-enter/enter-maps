@@ -1,4 +1,5 @@
-# The login of the builder with OpenID Connect.
+# The logins with OpenID Connect: the employees of the builder and the
+# citizens of /contributions.
 # https://github.com/itk-dev/openid-connect-bundle
 itkdev_openid_connect:
     cache_options:
@@ -7,6 +8,9 @@ itkdev_openid_connect:
     # project does not use them yet.
     cli_login_options:
         route: app_builder
+    # There are two user providers in security.yaml, so the bundle must know
+    # which one the login links of the command line use: the employees.
+    user_provider: security.user.provider.concrete.users
     openid_providers:
         employee:
             options:
@@ -14,12 +18,26 @@ itkdev_openid_connect:
                 client_id: '%env(string:OIDC_CLIENT_ID)%'
                 client_secret: '%env(string:OIDC_CLIENT_SECRET)%'
                 redirect_route: app_login_callback
+        citizen:
+            options:
+                metadata_url: '%env(string:CITIZEN_OIDC_METADATA_URL)%'
+                client_id: '%env(string:CITIZEN_OIDC_CLIENT_ID)%'
+                client_secret: '%env(string:CITIZEN_OIDC_CLIENT_SECRET)%'
+                redirect_route: app_citizen_login_callback
+                # The mock gives the name only with "profile". The bundle
+                # checks the scopes when it builds the container, so they
+                # cannot come from an environment variable. If the real
+                # provider refuses "profile", use only "openid" in when@prod.
+                scopes: [openid, profile]
 
-# The mock provider of docker-compose.oidc.yml answers on http between the
+# The mock providers of docker-compose.oidc.yml answer on http between the
 # containers. Never allow http on a server.
 when@dev:
     itkdev_openid_connect:
         openid_providers:
             employee:
+                options:
+                    allow_http: true
+            citizen:
                 options:
                     allow_http: true

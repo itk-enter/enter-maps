@@ -11,6 +11,10 @@
                 <twig:block name="icon"><twig:Icon:Map /></twig:block>
                 {{ 'home.builder.text'|trans }}
             </twig:Card>
+            <twig:Card heading="{{ 'home.contributions.title'|trans }}" href="{{ path('app_contributions') }}" link="{{ 'home.contributions.link'|trans }}">
+                <twig:block name="icon"><twig:Icon:User /></twig:block>
+                {{ 'home.contributions.text'|trans }}
+            </twig:Card>
         </div>
     </main>
 {% endblock %}
