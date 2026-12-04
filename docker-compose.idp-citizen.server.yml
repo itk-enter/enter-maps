@@ -1,8 +1,8 @@
 # A mock of the MitID provider for the login of citizens on a test server.
 # https://github.com/geigerzaehler/oidc-provider-mock
 #
-# Set CITIZEN_IDP_DOMAIN to a host name that the DNS and the certificate of
-# Traefik cover in .env.docker.local
+# The provider is at idp-citizen.${COMPOSE_SERVER_DOMAIN}, as the provider of
+# docker-compose.oidc.yml is at idp-citizen.${COMPOSE_DOMAIN}.
 #
 # The provider is only on the "frontend" network. Thus phpfpm gets to it
 # through Traefik on https, as the browser does. The provider reads
@@ -18,10 +18,10 @@ services:
       - "traefik.enable=true"
       - "traefik.docker.network=frontend"
       - "traefik.http.services.${COMPOSE_PROJECT_NAME:?}_idp-citizen.loadbalancer.server.port=80"
-      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen-http.rule=Host(`${CITIZEN_IDP_DOMAIN:?}`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen-http.rule=Host(`idp-citizen.${COMPOSE_SERVER_DOMAIN:?}`)"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen-http.entrypoints=web"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen-http.middlewares=redirect-to-https"
-      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen.rule=Host(`${CITIZEN_IDP_DOMAIN:?}`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen.rule=Host(`idp-citizen.${COMPOSE_SERVER_DOMAIN:?}`)"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}_idp-citizen.entrypoints=websecure"
     expose:
       - "80"
