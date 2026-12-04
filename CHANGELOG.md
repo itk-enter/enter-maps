@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+* [PR-37](https://github.com/itk-enter/enter-maps/pull/37)
+  Added a link to the front page on the pages after the logout
 * [PR-36](https://github.com/itk-enter/enter-maps/pull/36)
   Added a login of citizens with MitID in front of `/contributions`, and a link to it on the front page
 * [PR-35](https://github.com/itk-enter/enter-maps/pull/35)
