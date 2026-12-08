@@ -2,15 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Integration\Model;
+namespace App\Tests\Unit\Model;
 
 use App\Model\FieldKind;
 use App\Model\MetadataInterpreter;
 use App\Model\ModelFields;
 use App\Tests\Support\FakeEnter;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Symfony\Component\Translation\TranslatorBagInterface;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\Loader\YamlFileLoader;
+use Symfony\Component\Translation\Translator;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -18,9 +19,13 @@ use Symfony\Component\Yaml\Yaml;
  * metadata. If Enter renames an attribute or a code, a text must not stay
  * behind without notice, and each field that the builder offers must have a
  * Danish text.
+ *
+ * The test loads only the two files of the domain "models", not the kernel.
  */
-final class ModelTextsTest extends KernelTestCase
+final class ModelTextsTest extends TestCase
 {
+    private const string TRANSLATIONS = __DIR__.'/../../../translations';
+
     /**
      * @return iterable<string, array{string}>
      */
@@ -33,8 +38,8 @@ final class ModelTextsTest extends KernelTestCase
     #[DataProvider('locales')]
     public function testEachTextBelongsToAFieldOrACodeOfTheModels(string $locale): void
     {
-        $models = $this->models($locale);
-        $texts = Yaml::parseFile(\dirname(__DIR__, 3).'/translations/models.'.$locale.'.yaml');
+        $models = $this->models($this->translator(), $locale);
+        $texts = Yaml::parseFile(self::TRANSLATIONS.'/models.'.$locale.'.yaml');
         \assert(\is_array($texts));
 
         $unknown = [];
@@ -54,15 +59,13 @@ final class ModelTextsTest extends KernelTestCase
 
     public function testEachFieldThatTheBuilderOffersHasADanishText(): void
     {
-        $models = $this->models('da');
-        $translator = self::getContainer()->get('translator');
-        \assert($translator instanceof TranslatorBagInterface);
+        $translator = $this->translator();
         $catalogue = $translator->getCatalogue('da');
         $defined = static fn (string $model, string $key): bool => $catalogue->defines($model.'.'.$key, MetadataInterpreter::DOMAIN)
             || $catalogue->defines(MetadataInterpreter::COMMON.'.'.$key, MetadataInterpreter::DOMAIN);
 
         $missing = [];
-        foreach ($models as $model => $fields) {
+        foreach ($this->models($translator, 'da') as $model => $fields) {
             foreach ($fields->displayable() as $field) {
                 $keys = [$field->path.'.label', ...array_map(static fn (int|string $code): string => $field->path.'.values.'.$code, array_keys($field->options))];
                 foreach ($keys as $key) {
@@ -76,14 +79,22 @@ final class ModelTextsTest extends KernelTestCase
         $this->assertSame([], $missing);
     }
 
+    private function translator(): Translator
+    {
+        $translator = new Translator('da');
+        $translator->addLoader('yaml', new YamlFileLoader());
+        foreach (['da', 'en'] as $locale) {
+            $translator->addResource('yaml', self::TRANSLATIONS.'/models.'.$locale.'.yaml', $locale, MetadataInterpreter::DOMAIN);
+        }
+
+        return $translator;
+    }
+
     /**
      * @return array<string, ModelFields> the fields of each committed model, with the name of the model as key
      */
-    private function models(string $locale): array
+    private function models(Translator $translator, string $locale): array
     {
-        self::bootKernel();
-        $translator = self::getContainer()->get('translator');
-        \assert($translator instanceof TranslatorBagInterface);
         $interpreter = new MetadataInterpreter($translator);
 
         $models = [];
