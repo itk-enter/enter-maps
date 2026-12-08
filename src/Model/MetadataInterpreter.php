@@ -87,7 +87,7 @@ final readonly class MetadataInterpreter
     {
         $kind = $this->kind($path, $schema, $topLevel);
 
-        if (null === $kind) {
+        if (!$kind instanceof FieldKind) {
             foreach ($schema['properties'] as $name => $property) {
                 if (\is_string($name) && \is_array($property)) {
                     $this->add($fields, $texts, $path.'.'.$name, $property, false, false);
@@ -106,23 +106,23 @@ final readonly class MetadataInterpreter
         $options = [];
         foreach ($codes as $code) {
             if (\is_scalar($code)) {
-                $options[(string) $code] = self::text($texts, $path, 'values.'.$code) ?? (string) $code;
+                $options[(string) $code] = $this->text($texts, $path, 'values.'.$code) ?? (string) $code;
             }
         }
 
         $fields[] = new FieldDefinition(
             path: $path,
             kind: $kind,
-            label: self::text($texts, $path, 'label') ?? self::humanize($path),
+            label: $this->text($texts, $path, 'label') ?? self::humanize($path),
             options: $options,
             required: $required,
             description: \is_string($schema['description'] ?? null) ? $schema['description'] : null,
-            unit: self::text($texts, $path, 'unit'),
+            unit: $this->text($texts, $path, 'unit'),
             integer: 'integer' === ($schema['type'] ?? null),
-            minimum: self::number($schema['minimum'] ?? null),
-            maximum: self::number($schema['maximum'] ?? null),
-            exclusiveMinimum: self::number($schema['exclusiveMinimum'] ?? null),
-            exclusiveMaximum: self::number($schema['exclusiveMaximum'] ?? null),
+            minimum: $this->number($schema['minimum'] ?? null),
+            maximum: $this->number($schema['maximum'] ?? null),
+            exclusiveMinimum: $this->number($schema['exclusiveMinimum'] ?? null),
+            exclusiveMaximum: $this->number($schema['exclusiveMaximum'] ?? null),
         );
     }
 
@@ -167,7 +167,7 @@ final readonly class MetadataInterpreter
      */
     public static function humanize(string $path): string
     {
-        $name = (string) substr((string) strrchr('.'.$path, '.'), 1);
+        $name = substr((string) strrchr('.'.$path, '.'), 1);
         $words = (string) preg_replace('/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/', ' ', $name);
 
         return ucfirst(strtolower($words));
@@ -179,7 +179,7 @@ final readonly class MetadataInterpreter
      *
      * @return string|null the text of the model, else of "_common", else null
      */
-    private static function text(array $texts, string $path, string $key): ?string
+    private function text(array $texts, string $path, string $key): ?string
     {
         [$catalogue, $model] = $texts;
         foreach ([$model, self::COMMON] as $section) {
@@ -192,7 +192,7 @@ final readonly class MetadataInterpreter
         return null;
     }
 
-    private static function number(mixed $value): ?float
+    private function number(mixed $value): ?float
     {
         return \is_int($value) || \is_float($value) ? (float) $value : null;
     }
