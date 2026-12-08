@@ -81,13 +81,14 @@ src/Entity/MapConfiguration.php    The stored configuration, on itk-dev/entity-b
 src/Entity/User.php                A user of the builder, made on the first login with OpenID Connect
 src/Form/                          The Symfony form types of the map form
 src/MapConfig/                     MapConfigParser, the config value objects and MapConfigurationFactory
+src/Model/                         The fields of the data models: MetadataInterpreter reads the metadata of Enter, ModelCatalog gives it for a data set
 src/Renderer/                      The converter of each renderer, the base maps and the icons
 src/Security/                      The login on itk-dev/openid-connect-bundle: the authenticator, the user and the pages of a denied access
 src/Security/Citizen/              The login of citizens: Citizen, its pseudonym, the authenticator and the user provider
 src/Twig/Components/MapEditor.php  The Live Component of the map form
 tests/Unit/                        Unit tests
 tests/Integration/                 Tests that boot the kernel or send requests
-tests/Support/FakeEnter.php        A fake Enter for tests, on MockHttpClient
+tests/Support/FakeEnter.php        A fake Enter for tests, on MockHttpClient. It gives the metadata in tests/Fixtures/models/v1
 tests/Support/Database.php         Makes an empty SQLite database for a test
 tests/Support/OidcTestLogin.php    Logs a test client in as an employee or a citizen
 tests/Browser/                     Playwright and axe-core tests of the pages, with stubs for services
@@ -97,7 +98,7 @@ templates/components/              Twig components: Layout, Map, Search, Form, I
 templates/embed/                   The embed page and the page for a map that is not available
 templates/home/                    The front page
 templates/form/theme.html.twig     The form theme: the classes of the design tokens on the Symfony forms
-translations/                      The texts of the pages, in Danish and English
+translations/                      The texts of the pages, in Danish and English. models.*.yaml has the texts of the fields of the data models
 ```
 
 The structure that the plan adds later:

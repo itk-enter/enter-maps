@@ -1,0 +1,525 @@
+# The texts of the fields of the data models of Enter, for App\Model\MetadataInterpreter.
+# The keys are {Model}.{path}.label, .unit and .values.{code}. "_common" has the texts of all models.
+_common:
+  acceptedPaymentMethod:
+    values:
+      ByBankTransferInAdvance: Bank transfer in advance
+      ByInvoice: Invoice
+      Cash: Cash
+      CheckInAdvance: Cheque in advance
+      COD: Cash on delivery
+      DirectDebit: Direct debit
+      GoogleCheckout: Google Checkout
+      PayPal: PayPal
+      PaySwarm: PaySwarm
+  accessModified:
+    label: Entrances and exits updated
+  address:
+    addressCountry:
+      label: Country
+    addressLocality:
+      label: Town
+    addressRegion:
+      label: Region
+    district:
+      label: District
+    postOfficeBoxNumber:
+      label: PO box
+    postalCode:
+      label: Postcode
+    streetAddress:
+      label: Address
+    streetNr:
+      label: House number
+  allowedVehicleType:
+    values:
+      agriculturalVehicle: Agricultural vehicle
+      anyVehicle: Any vehicle
+      articulatedVehicle: Articulated vehicle
+      bicycle: Bicycle
+      bus: Bus
+      car: Car
+      caravan: Caravan
+      carOrLightVehicle: Car or light vehicle
+      carWithCaravan: Car with caravan
+      carWithTrailer: Car with trailer
+      constructionOrMaintenanceVehicle: Construction or maintenance vehicle
+      fourWheelDrive: Four wheel drive
+      highSidedVehicle: High sided vehicle
+      lorry: Lorry
+      moped: Moped
+      motorcycle: Motorcycle
+      motorcycleWithSideCar: Motorcycle with side car
+      motorscooter: Motorscooter
+      tanker: Tanker
+      threeWheeledVehicle: Three wheeled vehicle
+      trailer: Trailer
+      tram: Tram
+      twoWheeledVehicle: Two wheeled vehicle
+      van: Van
+      vehicleWithCatalyticConverter: Vehicle with catalytic converter
+      vehicleWithoutCatalyticConverter: Vehicle without catalytic converter
+      vehicleWithCaravan: Vehicle with caravan
+      vehicleWithTrailer: Vehicle with trailer
+      withEvenNumberedRegistrationPlates: With even numbered registration plates
+      withOddNumberedRegistrationPlates: With odd numbered registration plates
+      other: Other
+  areBordersMarked:
+    label: Marked spaces
+  availableSpotNumber:
+    label: Free spaces
+  averageSpotLength:
+    label: Average length of a space
+    unit: m
+  averageSpotWidth:
+    label: Average width of a space
+    unit: m
+  category:
+    values:
+      barrierAccess: Barrier access
+      blueZone: Blue zone
+      feeCharged: Fee charged
+      forCustomers: For customers
+      forDisabled: For disabled people
+      forElectricalCharging: For electrical charging
+      forEmployees: For employees
+      forLoadUnload: For load unload
+      forMembers: For members
+      forResidents: For residents
+      forStudents: For students
+      forVisitors: For visitors
+      free: Free
+      freeAccess: Free access
+      gateAccess: Gate access
+      greenZone: Green zone
+      guarded: Guarded
+      ground: Ground
+      longTerm: Long term
+      mediumTerm: Medium term
+      onlyResidents: Only residents
+      onlyWithPermit: Only with permit
+      parkingGarage: Parking garage
+      parkingLot: Parking lot
+      private: Private
+      public: Public
+      publicPrivate: Public private
+      shortTerm: Short term
+      staffed: Staffed
+      taxiStop: Taxi stop
+      underground: Underground
+      urbanDeterrentParking: Parking outside the city
+      other: Other
+  chargeType:
+    label: Charge
+    values:
+      additionalIntervalPrice: Additional interval price
+      annualPayment: Annual payment
+      firstIntervalPrice: First interval price
+      flat: Flat
+      free: Free
+      minimum: Minimum
+      maximum: Maximum
+      monthlyPayment: Monthly payment
+      seasonTicket: Season ticket
+      temporaryFee: Temporary fee
+      temporaryPrice: Temporary price
+      unknown: Unknown
+      other: Other
+  color:
+    label: Colour
+  contactPoint:
+    areaServed:
+      label: Contact area
+    contactType:
+      label: Contact type
+    email:
+      label: "Contact e-mail"
+    faxNumber:
+      label: Contact fax
+    name:
+      label: Contact name
+    productSupported:
+      label: Contact subject
+    telephone:
+      label: Contact telephone
+    url:
+      label: Contact website
+  extCategory:
+    label: Extra category
+  extraSpotNumber:
+    label: Extra free spaces
+  facilities:
+    values:
+      bikeParking: Bike parking
+      cashMachine: Cash machine
+      copyMachineOrService: Copy machine
+      defibrillator: Defibrillator
+      dumpingStation: Dumping station
+      electricChargingStation: Electric charging station
+      elevator: Elevator
+      faxMachineOrService: Fax
+      fireHose: Fire hose
+      fireExtinguisher: Fire extinguisher
+      fireHydrant: Fire hydrant
+      firstAidEquipment: First aid equipment
+      freshWater: Fresh water
+      iceFreeScaffold: Ice free scaffold
+      informationPoint: Information point
+      internetWireless: Wireless internet
+      luggageLocker: Luggage locker
+      payDesk: Pay desk
+      paymentMachine: Payment machine
+      playground: Playground
+      publicPhone: Public phone
+      refuseBin: Refuse bin
+      safeDeposit: Safe deposit
+      shower: Shower
+      toilet: Toilet
+      tollTerminal: Toll terminal
+      vendingMachine: Vending machine
+      wasteDisposal: Waste disposal
+  firstAvailableFloor:
+    label: First floor with free spaces
+  fourWheelerSlots:
+    availableSlotNumber:
+      label: Free spaces for cars
+    occupiedSlotNumber:
+      label: Occupied spaces for cars
+    totalSlotNumber:
+      label: Spaces for cars in total
+  highestFloor:
+    label: Highest floor
+  layout:
+    values:
+      automatedParkingGarage: Automated parking garage
+      carports: Carports
+      covered: Covered
+      field: Field
+      garageBoxes: Garage boxes
+      multiLevel: Multi level
+      multiStorey: Multi storey
+      nested: Nested
+      openSpace: Open space
+      rooftop: Rooftop
+      sheds: Sheds
+      singleLevel: Single level
+      surface: Surface
+      other: Other
+  level:
+    label: Floor
+  lowestFloor:
+    label: Lowest floor
+  maximumAllowedHeight:
+    label: Highest allowed height
+    unit: m
+  maximumAllowedWidth:
+    label: Widest allowed width
+    unit: m
+  maximumParkingDuration:
+    label: Longest parking time
+  measuresPeriod:
+    label: Measurement period
+  measuresPeriodUnit:
+    label: Unit of the measurement period
+  municipalityInfo:
+    cityId:
+      label: City ID
+    cityName:
+      label: City
+    district:
+      label: District
+    stateName:
+      label: Region
+    ulbName:
+      label: Local authority
+    wardId:
+      label: Ward ID
+    wardName:
+      label: Ward
+    wardNum:
+      label: Ward number
+    zoneId:
+      label: Zone ID
+    zoneName:
+      label: Zone
+  observationDateTime:
+    label: Observed
+  occupancyDetectionType:
+    label: Measurement of occupancy
+    values:
+      balancing: Count of entrances and exits
+      manual: Manual
+      modelBased: Model based
+      none: None
+      singleSpaceDetection: Sensor at each space
+  occupancyModified:
+    label: Occupancy updated
+  occupiedSpotNumber:
+    label: Occupied spaces
+  outOfServiceSlotNumber:
+    label: Spaces out of service
+  parkingMode:
+    values:
+      echelonParking: Echelon parking
+      parallelParking: Parallel parking
+      perpendicularParking: Perpendicular parking
+  parkingSiteId:
+    label: Parking site ID
+  priceCurrency:
+    label: Currency
+  priceRatePerMinute:
+    label: Price for each minute
+  requiredPermit:
+    values:
+      employeePermit: Employee permit
+      fairPermit: Fair permit
+      governmentPermit: Government permit
+      noPermitNeeded: No permit needed
+      residentPermit: Resident permit
+      specificIdentifiedVehiclePermit: Permit for a specified vehicle
+      studentPermit: Student permit
+      visitorPermit: Visitor permit
+  reservationType:
+    values:
+      mandatory: Mandatory
+      notAvailable: Not available
+      optional: Optional
+      partly: Partly
+  security:
+    values:
+      areaSeparatedFromSurroundings: Area separated from the surroundings
+      cctv: CCTV
+      dog: Dog
+      externalSecurity: External security
+      fences: Fences
+      floodLight: Flood light
+      guard24hours: Guard 24 hours
+      lighting: Lighting
+      patrolled: Patrolled
+      securityStaff: Security staff
+  specialLocation:
+    values:
+      airportTerminal: Airport terminal
+      cableCarStation: Cable car station
+      campground: Campground
+      cinema: Cinema
+      coachStation: Coach station
+      conventionCentre: Convention centre
+      exhibitionCentre: Exhibition centre
+      ferryTerminal: Ferry terminal
+      hotel: Hotel
+      market: Market
+      publicTransportStation: Public transport station
+      religiousCentre: Religious centre
+      shoppingCentre: Shopping centre
+      skilift: Skilift
+      specificFacility: Specific facility
+      themePark: Theme park
+      trainStation: Train station
+      vehicleOnRailTerminal: Car train terminal
+      other: Other
+  totalSpotNumber:
+    label: Spaces in total
+  twoWheelerSlots:
+    availableSpotNumber:
+      label: "Free spaces for two-wheelers"
+    occupiedSpotNumber:
+      label: "Occupied spaces for two-wheelers"
+    totalSpotNumber:
+      label: "Spaces for two-wheelers in total"
+  unclassifiedSlots:
+    availableSpotNumber:
+      label: Other free spaces
+    occupiedSpotNumber:
+      label: Other occupied spaces
+    totalSpotNumber:
+      label: Other spaces in total
+  usageScenario:
+    label: Use
+    values:
+      automaticParkingGuidance: Automatic parking guidance
+      carSharing: Car sharing
+      dropOffWithValet: Drop off with valet
+      dropOffMechanical: Drop off mechanical
+      dropOff: Drop off
+      eventParking: Event parking
+      kissAndRide: Kiss and ride
+      liftShare: Lift sharing
+      loadingBay: Loading bay
+      overnightParking: Overnight parking
+      parkAndCycle: Park and cycle
+      parkAndRide: Park and ride
+      parkAndWalk: Park and walk
+      restArea: Rest area
+      serviceArea: Service area
+      staffGuidesToSpace: Staff guides to the space
+      truckParking: Truck parking
+      vehicleLift: Vehicle lift
+      other: Other
+  vehicleEntranceCount:
+    label: Vehicles in
+  vehicleExitCount:
+    label: Vehicles out
+Bench:
+  checkDate:
+    label: Last checked
+  direction:
+    unit: degrees
+  hostileArchitecture:
+    values:
+      slanted: Slanted seat
+      separatedSeats: Separated seats
+      spikes: Spikes
+      other: Other
+  lyingDown:
+    label: Suitable for lying down
+  material:
+    values:
+      wood: Wood
+      metal: Metal
+      steel: Steel
+      concrete: Concrete
+      stone: Stone
+      granite: Granite
+      plastic: Plastic
+  memorial:
+    label: Memorial bench
+  seatsSeparated:
+    label: Separated seats
+  twoSided:
+    label: "Two-sided"
+OffStreetParking:
+  status:
+    values:
+      almostFull: Almost full
+      closed: Closed
+      closedAbnormal: "Closed, not as usual"
+      full: Full
+      fullAtEntrance: Full at the entrance
+      open: Open
+      openingTimesInForce: Opening hours apply
+      spacesAvailable: Free spaces
+ParkingSpot:
+  category:
+    values:
+      onStreet: On the street
+      offStreet: Off the street
+  length:
+    unit: m
+  status:
+    values:
+      closed: Closed
+      free: Free
+      occupied: Occupied
+      unknown: Unknown
+  timeInstant:
+    label: Time
+  width:
+    unit: m
+PublicToilet:
+  accessNote:
+    label: Access
+  accessType:
+    values:
+      public: Everybody
+      customers: Only customers
+      permissive: "Everybody, with permission of the owner"
+  accessibleParking:
+    label: Accessible parking nearby
+  adultChange:
+    label: Changing facility for adults
+  adultChangeBringOwnSling:
+    label: "Hoist, bring your own sling"
+  adultChangeShower:
+    label: Shower in the changing facility for adults
+  ambulantCubicle:
+    label: Toilet with grab rails
+  babyCareRoom:
+    label: Baby care room
+  babyChange:
+    label: Baby changing table
+  changingPlace:
+    label: Changing Places toilet
+  chargeAmount:
+    label: Price
+  chargeCurrency:
+    label: Currency
+  communitySchemeName:
+    label: Community toilet scheme
+  disposal:
+    label: Toilet type
+    values:
+      flush: Flush
+      chemical: Chemical
+      pitLatrine: Pit latrine
+      bucket: Bucket
+  dumpPoint:
+    label: Dump point for motorhomes
+  dumpPointWashout:
+    label: Washout at the dump point
+  genderCategory:
+    label: User group
+    values:
+      female: Women
+      male: Men
+      unisex: Unisex
+      allGender: All genders
+      childrenOnly: Children only
+  handDrying:
+    values:
+      electricHandDryer: Hand dryer
+      paperTowel: Paper towels
+      towel: Towel
+  handwashing:
+    label: Hand washing
+  isAccessibleForFree:
+    label: Free
+  keyAccessOutsideOpeningHours:
+    label: Access with a key outside the opening hours
+  keyRequired:
+    label: Key needed
+  keyScheme:
+    label: Key scheme
+    values:
+      RADAR: RADAR
+      MLAK: MLAK
+      Eurokey: Eurokey
+      other: Other
+  mensPadDisposal:
+    label: "Pad disposal in the men's toilets"
+  parking:
+    label: Parking nearby
+  paymentMethod:
+    label: Payment
+    values:
+      coins: Coins
+      cash: Cash
+      card: Card
+      contactless: Contactless
+      mobileApp: Mobile app
+  sanitaryDisposal:
+    label: Sanitary disposal
+  sharpsDisposal:
+    label: Sharps disposal
+  toiletPosition:
+    label: Toilet position
+    values:
+      seated: Seated toilet
+      squat: Squat toilet
+      urinal: Urinal
+  toiletType:
+    values:
+      fixed: Fixed
+      automatic: Automatic
+      portable: Portable
+  transferSide:
+    label: Transfer from a wheelchair
+    values:
+      left: From the left side
+      right: From the right side
+  wheelchairAccessible:
+    label: Wheelchair access
+    values:
+      "yes": "Yes"
+      limited: Partly
+      "no": "No"

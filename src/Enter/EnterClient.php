@@ -21,6 +21,12 @@ final readonly class EnterClient
     private const string ENTITIES_PATH = '/ngsi-ld/v1/entities';
 
     /**
+     * The form of the path of a metadata file. Enter Maps requests only paths
+     * of this form, on the base URI of Enter.
+     */
+    public const string METADATA_PATH_PATTERN = '#^/models/v\d+/[A-Za-z][A-Za-z0-9]*\.json$#';
+
+    /**
      * Stops a broker that always links a next page. 100 pages is 100 000 entities.
      */
     public const int MAX_PAGES = 100;
@@ -63,10 +69,49 @@ final readonly class EnterClient
                 title: $item['title'],
                 model: \is_string($item['model'] ?? null) ? $item['model'] : null,
                 contextUrl: \is_string($item['context_url'] ?? null) ? $item['context_url'] : null,
+                modelVersion: \is_string($item['model_version'] ?? null) ? $item['model_version'] : null,
+                metadataPath: $this->metadataPath($item['metadata_url'] ?? null),
             );
         }
 
         return $dataSets;
+    }
+
+    /**
+     * Gets the metadata of a data model: its attributes as JSON Schema.
+     *
+     * @param string $path the path of the metadata, from DataSet::$metadataPath
+     *
+     * @return array<mixed> the decoded metadata
+     *
+     * @throws \InvalidArgumentException if the path does not have the form of METADATA_PATH_PATTERN
+     * @throws EnterUnavailableException
+     */
+    public function getModelMetadata(string $path): array
+    {
+        if (1 !== preg_match(self::METADATA_PATH_PATTERN, $path)) {
+            throw new \InvalidArgumentException(\sprintf('"%s" is not the path of a metadata file.', $path));
+        }
+
+        return $this->get($path, [])[0];
+    }
+
+    /**
+     * Gets the path from the "metadata_url" of a data set. Only the path is
+     * used, because the host in /sources.json is the public host of Enter,
+     * and Enter Maps uses its own base URI of Enter.
+     *
+     * @return string|null the path, or null if there is no URL or the path does not have the form of METADATA_PATH_PATTERN
+     */
+    private function metadataPath(mixed $url): ?string
+    {
+        if (!\is_string($url)) {
+            return null;
+        }
+
+        $path = parse_url($url, \PHP_URL_PATH);
+
+        return \is_string($path) && 1 === preg_match(self::METADATA_PATH_PATTERN, $path) ? $path : null;
     }
 
     /**

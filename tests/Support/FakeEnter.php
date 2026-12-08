@@ -9,7 +9,8 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 
 /**
  * A fake Enter for tests. It answers /sources.json and the entities of each
- * data set from arrays, and records the requests.
+ * data set from arrays, and the metadata of the models from the files in
+ * tests/Fixtures/models/v1. It records the requests.
  *
  * Example:
  *
@@ -21,11 +22,23 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 final class FakeEnter
 {
     /**
+     * The metadata files that /models/v1/{Model}.json gives.
+     */
+    public const string METADATA_DIR = __DIR__.'/../Fixtures/models/v1';
+
+    /**
      * The items of /sources.json.
      *
      * @var array<mixed>
      */
     public array $dataSets = [];
+
+    /**
+     * Metadata that replaces the file of a model, with the name of the model as key.
+     *
+     * @var array<string, array<mixed>>
+     */
+    public array $models = [];
 
     /**
      * The features of each data set, with the data set ID as key.
@@ -97,6 +110,16 @@ final class FakeEnter
         $path = parse_url($url, \PHP_URL_PATH);
         if ('/sources.json' === $path) {
             return new MockResponse(json_encode($this->dataSets, \JSON_THROW_ON_ERROR));
+        }
+
+        // The metadata of the models, from copies of the files on staging.
+        if (\is_string($path) && 1 === preg_match('#^/models/v1/([A-Za-z]+)\.json$#', $path, $model)) {
+            if (isset($this->models[$model[1]])) {
+                return new MockResponse(json_encode($this->models[$model[1]], \JSON_THROW_ON_ERROR));
+            }
+            $file = self::METADATA_DIR.'/'.$model[1].'.json';
+
+            return is_file($file) ? new MockResponse((string) file_get_contents($file)) : new MockResponse('', ['http_code' => 404]);
         }
 
         if ('/ngsi-ld/v1/entities' === $path) {
