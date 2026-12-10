@@ -63,7 +63,7 @@ final class LayerDefaultsConfigTest extends KernelTestCase
                 $layerFields['detail '.$index] = $field;
             }
             foreach ($layerFields as $name => $field) {
-                if (\is_array($field) && null === FieldSnapshot::displayable($fields, $field['path']) && !isset($field['label'])) {
+                if (\is_array($field) && !FieldSnapshot::displayable($fields, $field['path']) instanceof \App\Model\FieldDefinition && !isset($field['label'])) {
                     $missing[] = \sprintf('%s %s (%s)', $type, $name, $field['path']);
                 }
             }

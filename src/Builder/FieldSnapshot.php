@@ -77,7 +77,7 @@ final readonly class FieldSnapshot
     {
         $field = null === $path || '' === $path ? null : $fields?->get($path);
 
-        return null !== $field && $field->kind->isDisplayable() ? $field : null;
+        return $field instanceof FieldDefinition && $field->kind->isDisplayable() ? $field : null;
     }
 
     /**
@@ -237,24 +237,12 @@ final readonly class FieldSnapshot
 
     private function isLabelOfAField(string $label, ModelFields $fields): bool
     {
-        foreach ($fields->displayable() as $field) {
-            if ($label === $field->label || $label === self::label($field)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($fields->displayable(), fn (FieldDefinition $field): bool => $label === $field->label || $label === self::label($field));
     }
 
     private function isTextsOfAField(mixed $values, ModelFields $fields): bool
     {
-        foreach ($fields->displayable() as $field) {
-            if ([] !== $field->options && $values == $field->options) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($fields->displayable(), fn (FieldDefinition $field): bool => [] !== $field->options && $values == $field->options);
     }
 
     /**
