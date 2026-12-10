@@ -16,6 +16,8 @@ final readonly class ModelFields
     private array $fields;
 
     /**
+     * Keeps the fields of one model in the order of $fields, with the path as key.
+     *
      * @param string                $model   the name of the model, e.g. "Bench"
      * @param string                $version the version of the model, e.g. "0.0.1"
      * @param list<FieldDefinition> $fields
@@ -33,6 +35,8 @@ final readonly class ModelFields
     }
 
     /**
+     * Gives the field with a path.
+     *
      * @return FieldDefinition|null the field with the path, or null if the model has no such field
      */
     public function get(string $path): ?FieldDefinition
@@ -41,6 +45,8 @@ final readonly class ModelFields
     }
 
     /**
+     * Gives all the fields, in the order of the metadata.
+     *
      * @return list<FieldDefinition> all the fields, also the hidden fields
      */
     public function all(): array
@@ -49,6 +55,8 @@ final readonly class ModelFields
     }
 
     /**
+     * Gives the fields that the map can show.
+     *
      * @return list<FieldDefinition> the fields that the builder offers for the list row and the detail view
      */
     public function displayable(): array
@@ -57,6 +65,8 @@ final readonly class ModelFields
     }
 
     /**
+     * Gives the fields that a filter can use.
+     *
      * @return list<FieldDefinition> the fields that the builder offers in a filter
      */
     public function filterable(): array
@@ -65,6 +75,8 @@ final readonly class ModelFields
     }
 
     /**
+     * Gives the fields that a contributor can fill in.
+     *
      * @return list<FieldDefinition> the fields that the contribution form shows
      */
     public function editable(): array
@@ -73,6 +85,8 @@ final readonly class ModelFields
     }
 
     /**
+     * Gives the fields whose kind passes a test, in the order of the metadata.
+     *
      * @param callable(FieldKind): bool $test
      *
      * @return list<FieldDefinition>

@@ -33,6 +33,9 @@ final readonly class ModelCatalog
 
     private const int NO_METADATA_LIFETIME = 60;
 
+    /**
+     * Uses Enter for the metadata, the interpreter for the fields, the cache of the builder, and the log for warnings.
+     */
     public function __construct(
         private EnterClient $enter,
         private MetadataInterpreter $interpreter,
@@ -43,6 +46,8 @@ final readonly class ModelCatalog
     }
 
     /**
+     * Gives the fields of the data model of a data set, with the texts of one language.
+     *
      * @param string $dataSetId the ID of the data set in /sources.json
      * @param string $locale    the language of the texts, e.g. "da"
      *
@@ -65,6 +70,8 @@ final readonly class ModelCatalog
     }
 
     /**
+     * Gives the metadata of a data set from the cache, or else from Enter, and keeps it in the cache.
+     *
      * @return array<mixed>|null the decoded metadata, or null if there is none
      */
     private function metadata(string $dataSetId): ?array

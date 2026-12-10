@@ -41,6 +41,9 @@ final readonly class MetadataInterpreter
      */
     private const array SYSTEM_ATTRIBUTES = ['id', 'type', 'source', 'seeAlso', 'dataProvider', 'dateCreated', 'dateModified'];
 
+    /**
+     * The translator has the texts of the domain "models". The class reads them from its catalogues.
+     */
     public function __construct(
         #[Autowire(service: 'translator')]
         private TranslatorBagInterface $translator,
@@ -48,6 +51,8 @@ final readonly class MetadataInterpreter
     }
 
     /**
+     * Makes the fields of one model from its metadata, with the texts of one language.
+     *
      * @param array<mixed> $metadata the decoded metadata of one model
      * @param string       $locale   the language of the texts, e.g. "da"
      *
@@ -127,6 +132,8 @@ final readonly class MetadataInterpreter
     }
 
     /**
+     * Gives the kind of an attribute from its JSON Schema and its "x-ngsi".
+     *
      * @param array<mixed> $schema
      *
      * @return FieldKind|null the kind, or null for an object whose properties are the fields
@@ -174,6 +181,8 @@ final readonly class MetadataInterpreter
     }
 
     /**
+     * Gives a text of a field: the text of the model, else the text of "_common".
+     *
      * @param array{MessageCatalogueInterface, string} $texts the texts of the language, and the name of the model
      * @param string                                   $key   "label", "unit" or "values.{code}"
      *
@@ -192,6 +201,9 @@ final readonly class MetadataInterpreter
         return null;
     }
 
+    /**
+     * Gives a limit of a number from the metadata as a float, or null if the metadata has no number.
+     */
     private function number(mixed $value): ?float
     {
         return \is_int($value) || \is_float($value) ? (float) $value : null;

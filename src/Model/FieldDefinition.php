@@ -14,6 +14,8 @@ namespace App\Model;
 final readonly class FieldDefinition
 {
     /**
+     * Keeps the facts of one field. MetadataInterpreter makes it from one attribute.
+     *
      * @param string                $path             the dot path in the properties of an entity, e.g. "address.streetAddress"
      * @param string                $label            the text of the field, in the language of the interpretation
      * @param array<string, string> $options          the text of each code, in the order of the metadata. Empty if the field has no codes.
