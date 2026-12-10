@@ -118,10 +118,10 @@
 
                             {# The paths in the first entities of the data set are the choices #}
                             {# of each path field of the layer. #}
-                            {% set paths = this.paths(layer.dataSet.vars.value) %}
+                            {% set choices = this.pathChoices(layer.dataSet.vars.value) %}
                             {% if not layer.dataSet.vars.value %}
                                 <p class="m-0 text-sm text-text-muted">{{ 'builder.form.paths_empty'|trans }}</p>
-                            {% elseif paths is empty %}
+                            {% elseif choices.model is empty and choices.other is empty %}
                                 <p class="m-0 text-sm text-text-muted">{{ 'builder.form.paths_none'|trans }}</p>
                             {% endif %}
 
@@ -131,7 +131,7 @@
                                 <fieldset class="{{ fieldset }}">
                                     <legend class="{{ legend }}">{{ 'builder.form.row_title'|trans }}</legend>
                                     <div class="{{ grid }}">
-                                        {{ form_row(layer.title.path, {paths: paths}) }}
+                                        {{ form_row(layer.title.path, {choices: choices}) }}
                                         {{ form_row(layer.title.fallback) }}
                                         {{ form_widget(layer.title.extra) }}
                                     </div>
@@ -139,9 +139,16 @@
                                 <fieldset class="{{ fieldset }}">
                                     <legend class="{{ legend }}">{{ 'builder.form.row_subtitle'|trans }}</legend>
                                     <div class="{{ grid }}">
-                                        {{ form_row(layer.subtitle.path, {required: false, paths: paths}) }}
+                                        {{ form_row(layer.subtitle.path, {required: false, choices: choices}) }}
                                         {{ form_row(layer.subtitle.label, {help: 'builder.form.row_subtitle_label_help'}) }}
-                                        {{ form_row(layer.subtitle.format) }}
+                                        {% set modelField = this.modelField(layer.dataSet.vars.value, layer.subtitle.path.vars.value) %}
+                                        {% if modelField %}
+                                            {# The format of a field of the data model comes from the model. #}
+                                            <p class="m-0 text-sm text-text-muted">{{ 'builder.form.format_from_model'|trans({'%format%': ('builder.form.format_' ~ layer.subtitle.format.vars.value)|trans}) }}</p>
+                                            {% do layer.subtitle.format.setRendered %}
+                                        {% else %}
+                                            {{ form_row(layer.subtitle.format) }}
+                                        {% endif %}
                                         {{ form_row(layer.subtitle.fallback) }}
                                         {{ form_widget(layer.subtitle.extra) }}
                                     </div>
@@ -173,7 +180,7 @@
                                                 {{ form_widget(condition.vars.button_delete, {attr: {'aria-label': 'builder.form.condition_delete_label'|trans({'%number%': loop.index})}}) }}
                                             </div>
                                             <div class="{{ grid }}">
-                                                {{ form_row(condition.path, {paths: paths}) }}
+                                                {{ form_row(condition.path, {choices: choices}) }}
                                                 {{ form_row(condition.operator) }}
                                                 {% if operator == 'isNull' %}
                                                     {% do condition.type.setRendered %}
@@ -218,8 +225,15 @@
                                         </div>
                                         <div class="{{ grid }}">
                                             {{ form_row(field.label, {help: 'builder.form.field_label_help'}) }}
-                                            {{ form_row(field.path, {paths: paths}) }}
-                                            {{ form_row(field.format) }}
+                                            {{ form_row(field.path, {choices: choices}) }}
+                                            {% set modelField = this.modelField(layer.dataSet.vars.value, field.path.vars.value) %}
+                                            {% if modelField %}
+                                                {# The format of a field of the data model comes from the model. #}
+                                                <p class="m-0 text-sm text-text-muted">{{ 'builder.form.format_from_model'|trans({'%format%': ('builder.form.format_' ~ field.format.vars.value)|trans}) }}</p>
+                                                {% do field.format.setRendered %}
+                                            {% else %}
+                                                {{ form_row(field.format) }}
+                                            {% endif %}
                                             {{ form_row(field.fallback) }}
                                             {{ form_widget(field.extra) }}
                                         </div>

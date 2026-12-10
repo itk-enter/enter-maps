@@ -73,25 +73,50 @@
     {{- parent() -}}
 {%- endblock form_widget_simple -%}
 
-{# A select with the paths of the data set, and an example of each. A path #}
-{# that is not in the data set stays as the first choice, so that a save #}
-{# keeps it. Without paths, the field is a text field. #}
+{# A select with the paths of the data set, from the variable "choices" of #}
+{# MapEditor::pathChoices(). With a data model, the fields of the model come #}
+{# first, with their labels, and then the other paths of the data set. A path #}
+{# that is in neither stays as the first choice, so that a save keeps it. #}
+{# Without choices, the field is a text field. #}
 {%- block path_widget -%}
-    {%- if paths|default([]) is empty -%}
+    {%- set model = choices.model|default([]) -%}
+    {%- set other = choices.other|default([]) -%}
+    {%- if model is empty and other is empty -%}
         {{- block('form_widget_simple') -}}
     {%- else -%}
         {%- set attr = attr|merge({class: (attr.class|default('') ~ ' min-h-10 w-full min-w-0 rounded border border-line bg-surface px-2 text-ink aria-invalid:border-danger')|trim}) -%}
+        {%- set known = model|map(field => field.path)|merge(other|keys) -%}
         <select {{ block('widget_attributes') }}>
             <option value="">{{ 'builder.form.path_select'|trans }}</option>
-            {%- if value is not same as('') and value is not null and value not in paths|keys -%}
+            {%- if value is not same as('') and value is not null and value not in known -%}
                 <option value="{{ value }}" selected>{{ value }}</option>
             {%- endif -%}
-            {%- for path, example in paths -%}
-                <option value="{{ path }}"{% if path == value %} selected{% endif %}>{{ example is same as('') ? path : 'builder.form.path_option'|trans({'%path%': path, '%example%': example}) }}</option>
-            {%- endfor -%}
+            {%- if model is not empty -%}
+                <optgroup label="{{ 'builder.form.path_group_model'|trans }}">
+                    {%- for field in model -%}
+                        <option value="{{ field.path }}"{% if field.path == value %} selected{% endif %}>
+                            {{- field.example is null ? 'builder.form.path_model_option_empty'|trans({'%label%': field.label, '%path%': field.path}) : 'builder.form.path_model_option'|trans({'%label%': field.label, '%path%': field.path, '%example%': field.example}) -}}
+                        </option>
+                    {%- endfor -%}
+                </optgroup>
+                {%- if other is not empty -%}
+                    <optgroup label="{{ 'builder.form.path_group_other'|trans }}">
+                        {{- block('path_options') -}}
+                    </optgroup>
+                {%- endif -%}
+            {%- else -%}
+                {{- block('path_options') -}}
+            {%- endif -%}
         </select>
     {%- endif -%}
 {%- endblock path_widget -%}
+
+{# The paths of the data set that are not in a data model, each with an example. #}
+{%- block path_options -%}
+    {%- for path, example in other -%}
+        <option value="{{ path }}"{% if path == value %} selected{% endif %}>{{ example is same as('') ? path : 'builder.form.path_option'|trans({'%path%': path, '%example%': example}) }}</option>
+    {%- endfor -%}
+{%- endblock path_options -%}
 
 {%- block textarea_widget -%}
     {%- set attr = attr|merge({class: (attr.class|default('') ~ ' min-h-20 rounded border border-line bg-surface px-2 py-1.5 text-ink aria-invalid:border-danger')|trim}) -%}

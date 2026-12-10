@@ -6,6 +6,7 @@ namespace App\Twig\Components;
 
 use App\Builder\DataSetChoices;
 use App\Builder\DataSetFields;
+use App\Builder\FieldSnapshot;
 use App\Builder\Form\ConditionData;
 use App\Builder\Form\LayerData;
 use App\Builder\Form\MapData;
@@ -18,6 +19,7 @@ use App\Form\MapType;
 use App\MapConfig\InvalidMapConfigException;
 use App\MapConfig\MapConfigParser;
 use App\MapConfig\MapConfigurationFactory;
+use App\Model\FieldDefinition;
 use App\Renderer\Renderer;
 use App\Repository\MapConfigurationRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -30,6 +32,7 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveArg;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
+use Symfony\UX\LiveComponent\Attribute\PreReRender;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Symfony\UX\LiveComponent\LiveCollectionTrait;
 
@@ -46,6 +49,11 @@ use Symfony\UX\LiveComponent\LiveCollectionTrait;
  * set adds a layer with the data set. save() validates the form, makes the config with
  * MapFormMapper, and validates it again against the schema. Then it stores
  * the map and shows the map or the embed code.
+ *
+ * If the data set of a layer has a data model on Enter, the path fields show
+ * the fields of the model with their labels. A field of the model gets its
+ * format, the texts of its codes and its label from the model (see
+ * FieldSnapshot), so the editor does not type them.
  */
 #[AsLiveComponent]
 final class MapEditor extends AbstractController
@@ -170,6 +178,7 @@ final class MapEditor extends AbstractController
         private readonly DataSetChoices $dataSetChoices,
         private readonly LayerDefaults $layerDefaults,
         private readonly MapConfigParser $parser,
+        private readonly FieldSnapshot $snapshot,
     ) {
     }
 
@@ -369,7 +378,7 @@ final class MapEditor extends AbstractController
         }
 
         $dataSet = $this->dataSets()[$id] ?? null;
-        $layer = $this->mapper->layerToData($this->layerDefaults->forDataSet($id, $dataSet['type'] ?? null));
+        $layer = $this->mapper->layerToData($this->layerDefaults->forDataSet($id, $dataSet['type'] ?? null, $this->language()));
         $layer->dataSet = $id;
         $layer->label = $dataSet['title'] ?? $id;
         $this->formValues['layers'][$empty] = $this->extractFormValues($this->createForm(LayerType::class, $layer)->createView());
@@ -384,6 +393,57 @@ final class MapEditor extends AbstractController
     public function paths(?string $dataSetId): array
     {
         return $this->dataSetFields->paths($dataSetId);
+    }
+
+    /**
+     * The choices of the path fields of a layer. With a data model, "model"
+     * has the fields of the model that the map can show, each with its label
+     * and an example from the data set, or null if the data set has no value.
+     * "other" has the paths of the data set that are not in the model.
+     * Without a data model, "model" is empty, and "other" has all the paths.
+     *
+     * @return array{model: list<array{path: string, label: string, example: string|null}>, other: array<string, string>}
+     */
+    public function pathChoices(?string $dataSetId): array
+    {
+        $examples = $this->paths($dataSetId);
+        $fields = $this->snapshot->fieldsOf($dataSetId, $this->language());
+
+        $model = [];
+        foreach ($fields?->displayable() ?? [] as $field) {
+            $example = $examples[$field->path] ?? null;
+            $model[] = [
+                'path' => $field->path,
+                'label' => FieldSnapshot::label($field),
+                'example' => null === $example ? null : ($field->options[$example] ?? $example),
+            ];
+            unset($examples[$field->path]);
+        }
+
+        return ['model' => $model, 'other' => $examples];
+    }
+
+    /**
+     * @return FieldDefinition|null the field of the data model of the data set with the path, if the map can show it
+     */
+    public function modelField(?string $dataSetId, ?string $path): ?FieldDefinition
+    {
+        return FieldSnapshot::displayable($this->snapshot->fieldsOf($dataSetId, $this->language()), $path);
+    }
+
+    /**
+     * Gives the fields of the layers the format, the texts of the codes and
+     * the label from the data model, before the form renders again. It runs
+     * before the form is submitted (see ComponentWithFormTrait), so the form
+     * shows the new values at once.
+     */
+    #[PreReRender(priority: 10)]
+    public function applyModelFields(): void
+    {
+        $language = $this->language();
+        foreach ($this->layerValues() as $key => $layer) {
+            $this->formValues['layers'][$key] = $this->snapshot->applyToFormValues($layer, $language);
+        }
     }
 
     public function mount(?string $mapId = null): void
@@ -607,7 +667,10 @@ final class MapEditor extends AbstractController
 
         $original = null !== $this->baseConfig ? json_decode($this->baseConfig, false, 512, \JSON_THROW_ON_ERROR) : $this->map()?->getConfig();
 
-        return json_encode($this->mapper->toConfig($data, $original instanceof \stdClass ? $original : null), \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR);
+        $config = $this->mapper->toConfig($data, $original instanceof \stdClass ? $original : null);
+        $this->snapshot->applyToConfig($config);
+
+        return json_encode($config, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -659,6 +722,14 @@ final class MapEditor extends AbstractController
         $layers = $this->formValues['layers'] ?? [];
 
         return \is_array($layers) ? array_filter($layers, \is_array(...)) : [];
+    }
+
+    /**
+     * @return string the language of the texts of the data models, from the locale of the map in the form
+     */
+    private function language(): string
+    {
+        return FieldSnapshot::language(\is_string($this->formValues['locale'] ?? null) ? $this->formValues['locale'] : null);
     }
 
     private function openLayer(string $key): void

@@ -293,6 +293,16 @@
           "type": "array",
           "maxItems": 50,
           "items": { "$ref": "#/$defs/field" }
+        },
+        "model": {
+          "description": "The data model of the data set when the builder saved the map. The builder took the formats and the texts of the codes from this version. The map does not use it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+            "version": { "type": "string", "maxLength": 50 }
+          }
         }
       }
     },

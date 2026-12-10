@@ -215,6 +215,10 @@ builder:
     path_help: Egenskaben i datasættet. Eksemplet kommer fra de første steder i datasættet.
     path_select: Vælg en egenskab
     path_option: "%path% – fx %example%"
+    path_group_model: Felter i datamodellen
+    path_group_other: Andre felter i data
+    path_model_option: "%label% (%path%) – fx %example%"
+    path_model_option_empty: "%label% (%path%) – ingen værdier i datasættet"
     paths_empty: Vælg et datasæt til laget for at vælge egenskaberne.
     paths_none: Datasættet gav ingen egenskaber. Enter svarer måske ikke. Skriv stierne i felterne, fx address.streetAddress.
     example: Eksempel
@@ -225,6 +229,7 @@ builder:
     format_number: Tal
     format_date: Dato
     format_link: Link
+    format_from_model: "Visning: %format%. Formatet kommer fra datamodellen."
     format_help: Bestemmer, hvordan værdien vises. Liste viser flere værdier med komma imellem. Tal og Dato vises på sidens sprog. Link bliver til et link, hvis værdien er en webadresse.
     fallback: Tekst, hvis værdien mangler
     fallback_help: Vises, når stedet ikke har en værdi på stien. Lad feltet være tomt for ikke at vise noget.

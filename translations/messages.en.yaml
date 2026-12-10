@@ -215,6 +215,10 @@ builder:
     path_help: The property in the data set. The example comes from the first places in the data set.
     path_select: Select a property
     path_option: "%path% – for example %example%"
+    path_group_model: Fields of the data model
+    path_group_other: Other fields in the data
+    path_model_option: "%label% (%path%) – for example %example%"
+    path_model_option_empty: "%label% (%path%) – no values in the data set"
     paths_empty: Select a data set for the layer to select the properties.
     paths_none: The data set gave no properties. Maybe Enter does not answer. Type the paths in the fields, for example address.streetAddress.
     example: Example
@@ -225,6 +229,7 @@ builder:
     format_number: Number
     format_date: Date
     format_link: Link
+    format_from_model: "Shown as: %format%. The format comes from the data model."
     format_help: Sets how the map shows the value. List shows more than one value, with commas between them. Number and Date use the language of the page. Link makes a link if the value is a web address.
     fallback: Text if the value is missing
     fallback_help: The map shows this text if the place has no value at the path. Leave the field empty to show nothing.

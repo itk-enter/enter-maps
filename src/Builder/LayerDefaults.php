@@ -13,6 +13,11 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * data sets. All data sets of a type have the same properties, so the same
  * fields apply to each of them.
  *
+ * An entry gives the fields and their order. If the data set has a data
+ * model on Enter, a field of the model gets its label, format and texts of
+ * the codes from the model (see FieldSnapshot). A field that is not in the
+ * model needs its own label in the entry.
+ *
  * If the entry has no path for the title, the title is the property "name"
  * of the data set, or else its first property. Then the layer has a title,
  * and the form can store it at once.
@@ -32,15 +37,17 @@ final readonly class LayerDefaults
         #[Autowire(param: 'app.layer_defaults')]
         private array $defaults,
         private DataSetFields $dataSetFields,
+        private FieldSnapshot $snapshot,
     ) {
     }
 
     /**
-     * @param string|null $type the NGSI-LD type of the data set, or null if Enter does not give it
+     * @param string|null $type     the NGSI-LD type of the data set, or null if Enter does not give it
+     * @param string      $language the language of the texts of the model, e.g. "da"
      *
      * @return \stdClass a layer of the map configuration, without id, dataSet and label
      */
-    public function forDataSet(string $dataSetId, ?string $type): \stdClass
+    public function forDataSet(string $dataSetId, ?string $type, string $language = 'da'): \stdClass
     {
         $entry = $this->defaults[$type ?? self::DEFAULT_KEY] ?? $this->defaults[self::DEFAULT_KEY] ?? [];
         /** @var \stdClass $layer */
@@ -55,6 +62,8 @@ final readonly class LayerDefaults
                 $layer->row->title->path = $path;
             }
         }
+
+        $this->snapshot->completeLayer($layer, $this->snapshot->fieldsOf($dataSetId, $language));
 
         return $layer;
     }
