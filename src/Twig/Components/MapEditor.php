@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Twig\Components;
 
 use App\Builder\DataSetChoices;
-use App\Builder\DataSetFields;
 use App\Builder\FieldSnapshot;
 use App\Builder\Form\ConditionData;
 use App\Builder\Form\LayerData;
@@ -173,7 +172,6 @@ final class MapEditor extends AbstractController
         private readonly MapConfigurationFactory $factory,
         private readonly MapConfigurationRepository $repository,
         private readonly TranslatorInterface $translator,
-        private readonly DataSetFields $dataSetFields,
         private readonly PreviewStore $previews,
         private readonly DataSetChoices $dataSetChoices,
         private readonly LayerDefaults $layerDefaults,
@@ -385,42 +383,18 @@ final class MapEditor extends AbstractController
     }
 
     /**
-     * The paths of the properties of a data set, for the suggestions of the
-     * path fields of a layer.
+     * The choices of the path fields of a layer: the fields of the data model
+     * of the data set that the map can show, each with its label. Without a
+     * data model, the list is empty, and the path fields are text fields.
      *
-     * @return array<string, string> the example of each path
-     */
-    public function paths(?string $dataSetId): array
-    {
-        return $this->dataSetFields->paths($dataSetId);
-    }
-
-    /**
-     * The choices of the path fields of a layer. With a data model, "model"
-     * has the fields of the model that the map can show, each with its label
-     * and an example from the data set, or null if the data set has no value.
-     * "other" has the paths of the data set that are not in the model.
-     * Without a data model, "model" is empty, and "other" has all the paths.
-     *
-     * @return array{model: list<array{path: string, label: string, example: string|null}>, other: array<string, string>}
+     * @return list<array{path: string, label: string}>
      */
     public function pathChoices(?string $dataSetId): array
     {
-        $examples = $this->paths($dataSetId);
-        $fields = $this->snapshot->fieldsOf($dataSetId, $this->language());
-
-        $model = [];
-        foreach ($fields?->displayable() ?? [] as $field) {
-            $example = $examples[$field->path] ?? null;
-            $model[] = [
-                'path' => $field->path,
-                'label' => FieldSnapshot::label($field),
-                'example' => null === $example ? null : ($field->options[$example] ?? $example),
-            ];
-            unset($examples[$field->path]);
-        }
-
-        return ['model' => $model, 'other' => $examples];
+        return array_map(
+            static fn (FieldDefinition $field): array => ['path' => $field->path, 'label' => FieldSnapshot::label($field)],
+            $this->snapshot->fieldsOf($dataSetId, $this->language())?->displayable() ?? [],
+        );
     }
 
     /**

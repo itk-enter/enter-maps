@@ -116,13 +116,12 @@
                                 {{ form_row(layer.icon) }}
                             </div>
 
-                            {# The choices of each path field of the layer: the fields of the #}
-                            {# data model, with labels, and then the other paths in the first #}
-                            {# entities of the data set. Without a data model, only these paths. #}
+                            {# The choices of each path field of the layer are the fields of the #}
+                            {# data model of the data set. Without a data model, the editor types the paths. #}
                             {% set choices = this.pathChoices(layer.dataSet.vars.value) %}
                             {% if not layer.dataSet.vars.value %}
                                 <p class="m-0 text-sm text-text-muted">{{ 'builder.form.paths_empty'|trans }}</p>
-                            {% elseif choices.model is empty and choices.other is empty %}
+                            {% elseif choices is empty %}
                                 <p class="m-0 text-sm text-text-muted">{{ 'builder.form.paths_none'|trans }}</p>
                             {% endif %}
 

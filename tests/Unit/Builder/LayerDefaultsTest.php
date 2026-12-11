@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Builder;
 
-use App\Builder\DataSetFields;
 use App\Builder\FieldSnapshot;
 use App\Builder\LayerDefaults;
 use App\Enter\EnterClient;
@@ -41,7 +40,7 @@ final class LayerDefaultsTest extends TestCase
             LayerDefaults::DEFAULT_KEY => ['colour' => '#3661d8'],
             'PublicToilet' => ['colour' => '#6b3fa0', 'icon' => ['name' => 'toilet'], 'row' => ['title' => ['path' => 'name', 'fallback' => 'Toilet']], 'detail' => [['path' => 'description']]],
             'Bench' => ['row' => ['title' => ['path' => 'material'], 'subtitle' => ['path' => 'direction']], 'detail' => [['path' => 'material'], ['path' => 'description', 'label' => 'Om bænken'], ['path' => 'dataProvider', 'label' => 'Dataudbyder']]],
-        ], new DataSetFields($client, new ArrayAdapter()), new FieldSnapshot($catalog));
+        ], new FieldSnapshot($catalog));
     }
 
     public function testGivesTheEntryOfTheType(): void
@@ -54,7 +53,7 @@ final class LayerDefaultsTest extends TestCase
             'row' => (object) ['title' => (object) ['path' => 'name', 'fallback' => 'Toilet']],
             'detail' => [(object) ['path' => 'description']],
         ], $layer);
-        // The entry has a title, so the entities of the data set are not read.
+        // The defaults do not read the entities of the data set.
         $this->assertSame([], array_filter($this->enter->requests, static fn (string $url): bool => str_contains($url, '/ngsi-ld/')));
     }
 
@@ -71,25 +70,16 @@ final class LayerDefaultsTest extends TestCase
         $this->assertEquals((object) ['path' => 'dataProvider', 'label' => 'Dataudbyder'], $layer->detail[2]);
     }
 
-    public function testGivesTheDefaultEntryForAnotherTypeWithNameAsTitle(): void
+    public function testUsesTheNameOfTheModelAsTitleIfTheEntryHasNoTitle(): void
     {
-        $this->enter->features['benches'] = [FakeEnter::feature('urn:1', ['material' => 'Træ', 'name' => 'Bænk'])];
-
         foreach (['ParkingSpot', null] as $type) {
-            $layer = $this->defaults->forDataSet('benches', $type);
+            $layer = $this->defaults->forDataSet('osm-bench', $type);
 
             $this->assertEquals((object) ['colour' => '#3661d8', 'row' => (object) ['title' => (object) ['path' => 'name']]], $layer);
         }
     }
 
-    public function testUsesTheFirstPropertyAsTitleWithoutName(): void
-    {
-        $this->enter->features['benches'] = [FakeEnter::feature('urn:1', ['seats' => 2, 'material' => 'Træ'])];
-
-        $this->assertSame('material', $this->defaults->forDataSet('benches', null)->row->title->path);
-    }
-
-    public function testGivesNoTitleWithoutProperties(): void
+    public function testGivesNoTitleWithoutAModel(): void
     {
         $this->assertEquals((object) ['colour' => '#3661d8', 'row' => (object) ['title' => new \stdClass()]], $this->defaults->forDataSet('benches', null));
     }

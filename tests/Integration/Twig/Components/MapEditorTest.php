@@ -544,33 +544,16 @@ final class MapEditorTest extends WebTestCase
         $this->assertCount(0, $crawler->filter('[id^="map_layers_0_conditions_"]'));
     }
 
-    public function testGivesTheChoicesOfThePathsOfTheDataSet(): void
+    public function testGivesTextFieldsForThePathsOfADataSetWithoutAModel(): void
     {
-        $this->enter->features['merged-public-toilets'] = [FakeEnter::feature('urn:1', ['name' => 'Dokk1', 'address' => ['streetAddress' => 'Hack Kampmanns Plads 2']])];
         $map = $this->import('toilets');
 
         $crawler = $this->createLiveComponent(MapEditor::class, ['mapId' => (string) $map->getId()])->render()->crawler();
 
         foreach (['title_path', 'subtitle_path', 'detail_0_path', 'conditions_0_path'] as $field) {
-            $this->assertSame('select', $crawler->filter('#map_layers_0_'.$field)->nodeName(), $field);
+            $this->assertSame('input', $crawler->filter('#map_layers_0_'.$field)->nodeName(), $field);
         }
-        $options = $crawler->filter('#map_layers_0_subtitle_path option');
-        $this->assertSame(['', 'address.streetAddress', 'name'], $options->each(static fn (Crawler $option): ?string => $option->attr('value')));
-        $this->assertSame('address.streetAddress – fx Hack Kampmanns Plads 2', $options->eq(1)->text());
-        $this->assertSame('address.streetAddress', $crawler->filter('#map_layers_0_subtitle_path option[selected]')->attr('value'));
-        // A path that is not in the first entities stays as the first choice.
-        $this->assertSame('description', $crawler->filter('#map_layers_0_detail_0_path option')->eq(1)->attr('value'));
-        $this->assertSame('description', $crawler->filter('#map_layers_0_detail_0_path option[selected]')->attr('value'));
-    }
-
-    public function testTellsThatTheDataSetGaveNoPaths(): void
-    {
-        $map = $this->import('toilets');
-
-        $crawler = $this->createLiveComponent(MapEditor::class, ['mapId' => (string) $map->getId()])->render()->crawler();
-
-        $this->assertSame('input', $crawler->filter('#map_layers_0_title_path')->nodeName());
-        $this->assertStringContainsString('Datasættet gav ingen egenskaber.', $crawler->filter('#layer-0')->text());
+        $this->assertStringContainsString('Datasættet har ingen datamodel, eller Enter svarer ikke.', $crawler->filter('#layer-0')->text());
     }
 
     public function testShowsOneStepAtATime(): void
@@ -654,12 +637,15 @@ final class MapEditorTest extends WebTestCase
         $crawler = $component->render()->crawler();
 
         $picker = $crawler->filter('#map_layers_0_detail_3_path');
-        $this->assertSame(['Felter i datamodellen', 'Andre felter i data'], $picker->filter('optgroup')->each(static fn (Crawler $group): ?string => $group->attr('label')));
+        $this->assertSame('select', $picker->nodeName());
         $this->assertSame('material', $picker->filter('option[selected]')->attr('value'));
-        // The example of a code shows its text.
-        $this->assertSame('Materiale (material) – fx Træ', $picker->filter('option[value="material"]')->text());
-        $this->assertSame('Retning (grader) (direction) – ingen værdier i datasættet', $picker->filter('option[value="direction"]')->text());
-        $this->assertSame(['dataProvider', 'leisure'], $picker->filter('optgroup')->eq(1)->filter('option')->each(static fn (Crawler $option): ?string => $option->attr('value')));
+        $this->assertSame('Materiale (material)', $picker->filter('option[value="material"]')->text());
+        $this->assertSame('Retning (grader) (direction)', $picker->filter('option[value="direction"]')->text());
+        // The fields of Enter, such as the provider, are not fields of the model.
+        $this->assertCount(0, $picker->filter('option[value="dataProvider"]'));
+        // A stored path outside the model stays as the first choice.
+        $this->assertSame(['', 'dataProvider'], \array_slice($crawler->filter('#map_layers_0_detail_9_path option')->each(static fn (Crawler $option): ?string => $option->attr('value')), 0, 2));
+        $this->assertSame('dataProvider', $crawler->filter('#map_layers_0_detail_9_path option[selected]')->attr('value'));
 
         // The presets give the fields, and the model gives the labels and the formats.
         $this->assertSame('Materiale', $crawler->filter('#map_layers_0_detail_3_label')->attr('value'));
@@ -800,7 +786,6 @@ final class MapEditorTest extends WebTestCase
     private function componentWithBenchesOfAModel(): TestLiveComponent
     {
         $this->enter->dataSets[] = ['id' => 'osm-bench', 'title' => 'Bænke fra OSM', 'model' => 'Bench', 'model_version' => '0.0.1', 'metadata_url' => 'https://enter.example.org/models/v1/Bench.json'];
-        $this->enter->features['osm-bench'] = [FakeEnter::feature('urn:1', ['material' => 'wood', 'seats' => 3, 'leisure' => 'park', 'dataProvider' => 'OSM'])];
 
         return $this->componentWithFakeEnter()
             ->set('map.title', 'Bænke')

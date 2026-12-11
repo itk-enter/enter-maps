@@ -214,13 +214,9 @@ builder:
     path: Sti
     path_help: Egenskaben i datasættet. Eksemplet kommer fra de første steder i datasættet.
     path_select: Vælg en egenskab
-    path_option: "%path% – fx %example%"
-    path_group_model: Felter i datamodellen
-    path_group_other: Andre felter i data
-    path_model_option: "%label% (%path%) – fx %example%"
-    path_model_option_empty: "%label% (%path%) – ingen værdier i datasættet"
+    path_option: "%label% (%path%)"
     paths_empty: Vælg et datasæt til laget for at vælge egenskaberne.
-    paths_none: Datasættet gav ingen egenskaber. Enter svarer måske ikke. Skriv stierne i felterne, fx address.streetAddress.
+    paths_none: Datasættet har ingen datamodel, eller Enter svarer ikke. Skriv stierne i felterne, fx address.streetAddress.
     example: Eksempel
     format: Type
     format_text: Tekst

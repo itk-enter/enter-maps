@@ -214,13 +214,9 @@ builder:
     path: Path
     path_help: The property in the data set. The example comes from the first places in the data set.
     path_select: Select a property
-    path_option: "%path% – for example %example%"
-    path_group_model: Fields of the data model
-    path_group_other: Other fields in the data
-    path_model_option: "%label% (%path%) – for example %example%"
-    path_model_option_empty: "%label% (%path%) – no values in the data set"
+    path_option: "%label% (%path%)"
     paths_empty: Select a data set for the layer to select the properties.
-    paths_none: The data set gave no properties. Maybe Enter does not answer. Type the paths in the fields, for example address.streetAddress.
+    paths_none: The data set has no data model, or Enter does not answer. Type the paths in the fields, for example address.streetAddress.
     example: Example
     format: Type
     format_text: Text

@@ -16,7 +16,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
  *
  * Example:
  *
- *     {{ form_row(layer.title.path, {choices: {model: [], other: {'name': 'Dokk1'}}}) }}
+ *     {{ form_row(layer.title.path, {choices: [{path: 'name', label: 'Navn'}]}) }}
  */
 final class PathType extends AbstractType
 {

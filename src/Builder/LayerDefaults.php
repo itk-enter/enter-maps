@@ -18,9 +18,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * the codes from the model (see FieldSnapshot). A field that is not in the
  * model needs its own label in the entry.
  *
- * If the entry has no path for the title, the title is the property "name"
- * of the data set, or else its first property. Then the layer has a title,
- * and the form can store it at once.
+ * If the entry has no path for the title, the title is the field "name" of
+ * the model, if the model has it. Else the editor selects the title.
  *
  * Example: with the entry "PublicToilet: {colour: '#6b3fa0'}",
  * forDataSet('merged-public-toilets', 'PublicToilet') gives the layer
@@ -36,7 +35,6 @@ final readonly class LayerDefaults
     public function __construct(
         #[Autowire(param: 'app.layer_defaults')]
         private array $defaults,
-        private DataSetFields $dataSetFields,
         private FieldSnapshot $snapshot,
     ) {
     }
@@ -53,17 +51,14 @@ final readonly class LayerDefaults
         /** @var \stdClass $layer */
         $layer = json_decode(json_encode((object) $entry, \JSON_THROW_ON_ERROR), false, 512, \JSON_THROW_ON_ERROR);
 
+        $fields = $this->snapshot->fieldsOf($dataSetId, $language);
         $layer->row ??= new \stdClass();
         $layer->row->title ??= new \stdClass();
-        if (!isset($layer->row->title->path)) {
-            $paths = array_keys($this->dataSetFields->paths($dataSetId));
-            $path = \in_array('name', $paths, true) ? 'name' : ($paths[0] ?? null);
-            if (null !== $path) {
-                $layer->row->title->path = $path;
-            }
+        if (!isset($layer->row->title->path) && null !== FieldSnapshot::displayable($fields, 'name')) {
+            $layer->row->title->path = 'name';
         }
 
-        $this->snapshot->completeLayer($layer, $this->snapshot->fieldsOf($dataSetId, $language));
+        $this->snapshot->completeLayer($layer, $fields);
 
         return $layer;
     }
