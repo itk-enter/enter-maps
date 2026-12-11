@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Builder;
 
+use App\Model\FieldDefinition;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -54,7 +55,7 @@ final readonly class LayerDefaults
         $fields = $this->snapshot->fieldsOf($dataSetId, $language);
         $layer->row ??= new \stdClass();
         $layer->row->title ??= new \stdClass();
-        if (!isset($layer->row->title->path) && null !== FieldSnapshot::displayable($fields, 'name')) {
+        if (!isset($layer->row->title->path) && FieldSnapshot::displayable($fields, 'name') instanceof FieldDefinition) {
             $layer->row->title->path = 'name';
         }
 
