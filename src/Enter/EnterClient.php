@@ -98,17 +98,12 @@ final readonly class EnterClient
 
     /**
      * Gets the path from the "metadata_url" of a data set. getModelMetadata()
-     * then requests this path on ENTER_BASE_URI. Enter Maps does not request
-     * the URL itself, for these reasons:
+     * then requests this path on ENTER_BASE_URI.
      *
-     * - The URL has the public host of Enter. Enter Maps talks to Enter on
-     *   ENTER_BASE_URI, for example the internal host enter-nginx-1.
-     * - The client "enter.client" adds ENTER_BASIC_AUTH only to requests on
-     *   ENTER_BASE_URI. On staging, a request to the public host gets 401.
-     * - The URL comes from the data of Enter. Enter Maps does not request a
-     *   URL from data. Only a path of the form of METADATA_PATH_PATTERN is
-     *   accepted, so a bad /sources.json cannot make the server request
-     *   another address.
+     * The URL comes from the data of Enter, and the server does not request a
+     * URL from data. Only a path of the form of METADATA_PATH_PATTERN is
+     * accepted, so a bad /sources.json cannot make the server request another
+     * address.
      *
      * @return string|null the path, or null if there is no URL or the path does not have the form of METADATA_PATH_PATTERN
      */
