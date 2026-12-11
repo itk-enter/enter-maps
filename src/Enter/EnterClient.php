@@ -149,21 +149,6 @@ final readonly class EnterClient
     }
 
     /**
-     * Gets the first entities of a data set, in one request. The builder uses
-     * them to suggest the paths of the properties.
-     *
-     * @return list<array<mixed>> GeoJSON features, $limit or fewer
-     *
-     * @throws EnterUnavailableException
-     */
-    public function getSample(DataSet $dataSet, int $limit): array
-    {
-        [$query, $headers] = $this->entitiesRequest($dataSet, null, $limit);
-
-        return $this->getPage($dataSet, $query, $headers)[0];
-    }
-
-    /**
      * Counts the entities of each data set. The broker gives the number in the
      * NGSILD-Results-Count header. The requests run at the same time.
      *
