@@ -33,6 +33,55 @@ final class EnterClientTest extends TestCase
         ], $dataSets);
     }
 
+    public function testGetDataSetsReadsTheVersionAndThePathOfTheMetadata(): void
+    {
+        $enter = new FakeEnter();
+        $enter->dataSets = [
+            ['id' => 'benches', 'title' => 'Benches', 'model' => 'Bench', 'model_version' => '0.0.1', 'metadata_url' => 'https://enter.example.org/models/v1/Bench.json'],
+            ['id' => 'other-host-path', 'title' => 'Other', 'metadata_url' => 'https://evil.example/etc/passwd'],
+            ['id' => 'traversal', 'title' => 'Traversal', 'metadata_url' => 'https://enter.example.org/models/v1/../../secret.json'],
+            ['id' => 'not-text', 'title' => 'Not text', 'model_version' => 1, 'metadata_url' => ['/models/v1/Bench.json']],
+        ];
+
+        $dataSets = new EnterClient($enter->client())->getDataSets();
+
+        $this->assertSame('0.0.1', $dataSets['benches']->modelVersion);
+        $this->assertSame('/models/v1/Bench.json', $dataSets['benches']->metadataPath);
+        $this->assertNull($dataSets['other-host-path']->metadataPath);
+        $this->assertNull($dataSets['traversal']->metadataPath);
+        $this->assertNull($dataSets['not-text']->modelVersion);
+        $this->assertNull($dataSets['not-text']->metadataPath);
+    }
+
+    public function testGetModelMetadataReadsTheFileOnTheBaseUriOfEnter(): void
+    {
+        $enter = new FakeEnter();
+
+        $metadata = new EnterClient($enter->client())->getModelMetadata('/models/v1/Bench.json');
+
+        $this->assertSame('Bench', $metadata['model']);
+        $this->assertSame(['http://enter.example/models/v1/Bench.json'], $enter->requests);
+    }
+
+    public function testGetModelMetadataRefusesAnotherPath(): void
+    {
+        $enter = new FakeEnter();
+
+        try {
+            new EnterClient($enter->client())->getModelMetadata('/ngsi-ld/v1/entities');
+            $this->fail('No exception');
+        } catch (\InvalidArgumentException) {
+            $this->assertSame([], $enter->requests);
+        }
+    }
+
+    public function testGetModelMetadataFailsIfEnterDoesNotHaveTheFile(): void
+    {
+        $this->expectException(EnterUnavailableException::class);
+
+        new EnterClient(new FakeEnter()->client())->getModelMetadata('/models/v1/Unknown.json');
+    }
+
     public function testGetDataSetsFailsIfSourcesJsonIsNotAList(): void
     {
         $client = new MockHttpClient(new MockResponse('{"id": "toilets"}'), 'http://enter.example');

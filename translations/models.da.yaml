@@ -1,0 +1,592 @@
+# The texts of the fields of the data models of Enter, for App\Model\MetadataInterpreter.
+# The keys are {Model}.{path}.label, .unit and .values.{code}. "_common" has the texts of all models.
+_common:
+  acceptedPaymentMethod:
+    label: Betalingsmåde
+    values:
+      ByBankTransferInAdvance: Bankoverførsel på forhånd
+      ByInvoice: Faktura
+      Cash: Kontant
+      CheckInAdvance: Check på forhånd
+      COD: Betaling ved levering
+      DirectDebit: Betalingsservice
+      GoogleCheckout: Google Checkout
+      PayPal: PayPal
+      PaySwarm: PaySwarm
+  accessModified:
+    label: "Ind- og udkørsler opdateret"
+  address:
+    addressCountry:
+      label: Land
+    addressLocality:
+      label: By
+    addressRegion:
+      label: Region
+    district:
+      label: Bydel
+    postOfficeBoxNumber:
+      label: Postboks
+    postalCode:
+      label: Postnummer
+    streetAddress:
+      label: Adresse
+    streetNr:
+      label: Husnummer
+  allowedVehicleType:
+    label: Tilladte køretøjer
+    values:
+      agriculturalVehicle: Landbrugskøretøj
+      anyVehicle: Alle køretøjer
+      articulatedVehicle: Ledkøretøj
+      bicycle: Cykel
+      bus: Bus
+      car: Bil
+      caravan: Campingvogn
+      carOrLightVehicle: Bil eller let køretøj
+      carWithCaravan: Bil med campingvogn
+      carWithTrailer: Bil med trailer
+      constructionOrMaintenanceVehicle: Arbejdskøretøj
+      fourWheelDrive: Firehjulstrukket køretøj
+      highSidedVehicle: Højt køretøj
+      lorry: Lastbil
+      moped: Knallert
+      motorcycle: Motorcykel
+      motorcycleWithSideCar: Motorcykel med sidevogn
+      motorscooter: Scooter
+      tanker: Tankvogn
+      threeWheeledVehicle: Trehjulet køretøj
+      trailer: Trailer
+      tram: Sporvogn
+      twoWheeledVehicle: Tohjulet køretøj
+      van: Varevogn
+      vehicleWithCatalyticConverter: Køretøj med katalysator
+      vehicleWithoutCatalyticConverter: Køretøj uden katalysator
+      vehicleWithCaravan: Køretøj med campingvogn
+      vehicleWithTrailer: Køretøj med trailer
+      withEvenNumberedRegistrationPlates: Nummerplade med lige tal
+      withOddNumberedRegistrationPlates: Nummerplade med ulige tal
+      other: Andet
+  alternateName:
+    label: Andet navn
+  annotations:
+    label: Bemærkninger
+  areBordersMarked:
+    label: Afmærkede pladser
+  areaServed:
+    label: Område
+  availableSpotNumber:
+    label: Ledige pladser
+  averageSpotLength:
+    label: Gennemsnitlig længde af en plads
+    unit: m
+  averageSpotWidth:
+    label: Gennemsnitlig bredde af en plads
+    unit: m
+  category:
+    label: Kategori
+    values:
+      barrierAccess: Adgang med bom
+      blueZone: Blå zone
+      feeCharged: Betalingsparkering
+      forCustomers: For kunder
+      forDisabled: For handicappede
+      forElectricalCharging: Til opladning af elbiler
+      forEmployees: For ansatte
+      forLoadUnload: "Til af- og pålæsning"
+      forMembers: For medlemmer
+      forResidents: For beboere
+      forStudents: For studerende
+      forVisitors: For besøgende
+      free: Gratis
+      freeAccess: Fri adgang
+      gateAccess: Adgang med port
+      greenZone: Grøn zone
+      guarded: Bevogtet
+      ground: I terræn
+      longTerm: Langtidsparkering
+      mediumTerm: Parkering i flere timer
+      onlyResidents: Kun beboere
+      onlyWithPermit: Kun med tilladelse
+      parkingGarage: Parkeringshus
+      parkingLot: Parkeringsplads
+      private: Privat
+      public: Offentlig
+      publicPrivate: Offentlig og privat
+      shortTerm: Korttidsparkering
+      staffed: Bemandet
+      taxiStop: Taxiholdeplads
+      underground: Under jorden
+      urbanDeterrentParking: Parkering uden for byen
+      other: Andet
+  chargeType:
+    label: Betaling
+    values:
+      additionalIntervalPrice: Pris for ekstra tid
+      annualPayment: Årlig betaling
+      firstIntervalPrice: Pris for første periode
+      flat: Fast pris
+      free: Gratis
+      minimum: Mindstepris
+      maximum: Højeste pris
+      monthlyPayment: Månedlig betaling
+      seasonTicket: Sæsonkort
+      temporaryFee: Midlertidigt gebyr
+      temporaryPrice: Midlertidig pris
+      unknown: Ukendt
+      other: Andet
+  color:
+    label: Farve
+  contactPoint:
+    areaServed:
+      label: "Kontakt, område"
+    contactType:
+      label: "Kontakt, type"
+    email:
+      label: "Kontakt, e-mail"
+    faxNumber:
+      label: "Kontakt, fax"
+    name:
+      label: Kontaktperson
+    productSupported:
+      label: "Kontakt, emne"
+    telephone:
+      label: "Kontakt, telefon"
+    url:
+      label: "Kontakt, webside"
+  description:
+    label: Beskrivelse
+  extCategory:
+    label: Ekstra kategori
+  extraSpotNumber:
+    label: Ekstra ledige pladser
+  facilities:
+    label: Faciliteter
+    values:
+      bikeParking: Cykelparkering
+      cashMachine: Pengeautomat
+      copyMachineOrService: Kopimaskine
+      defibrillator: Hjertestarter
+      dumpingStation: Tømmestation
+      electricChargingStation: Ladestander
+      elevator: Elevator
+      faxMachineOrService: Fax
+      fireHose: Brandslange
+      fireExtinguisher: Brandslukker
+      fireHydrant: Brandhane
+      firstAidEquipment: Førstehjælpsudstyr
+      freshWater: Drikkevand
+      iceFreeScaffold: Isfri rampe
+      informationPoint: Information
+      internetWireless: Trådløst internet
+      luggageLocker: Bagageboks
+      payDesk: Kasse
+      paymentMachine: Betalingsautomat
+      playground: Legeplads
+      publicPhone: Offentlig telefon
+      refuseBin: Affaldsspand
+      safeDeposit: Boks
+      shower: Bruser
+      toilet: Toilet
+      tollTerminal: Betalingsterminal
+      vendingMachine: Salgsautomat
+      wasteDisposal: Affaldsstation
+  firstAvailableFloor:
+    label: Første etage med ledige pladser
+  fourWheelerSlots:
+    availableSlotNumber:
+      label: Ledige pladser til biler
+    occupiedSlotNumber:
+      label: Optagne pladser til biler
+    totalSlotNumber:
+      label: Pladser til biler i alt
+  highestFloor:
+    label: Øverste etage
+  image:
+    label: Billede
+  images:
+    label: Billeder
+  layout:
+    label: Indretning
+    values:
+      automatedParkingGarage: Automatisk parkeringshus
+      carports: Carporte
+      covered: Overdækket
+      field: Åbent areal
+      garageBoxes: Garager
+      multiLevel: Flere niveauer
+      multiStorey: Flere etager
+      nested: Indbygget
+      openSpace: Åben plads
+      rooftop: På taget
+      sheds: Skure
+      singleLevel: Ét niveau
+      surface: I terræn
+      other: Andet
+  level:
+    label: Etage
+  lowestFloor:
+    label: Nederste etage
+  maximumAllowedHeight:
+    label: Største tilladte højde
+    unit: m
+  maximumAllowedWidth:
+    label: Største tilladte bredde
+    unit: m
+  maximumParkingDuration:
+    label: Længste parkeringstid
+  measuresPeriod:
+    label: Måleperiode
+  measuresPeriodUnit:
+    label: Enhed for måleperiode
+  municipalityInfo:
+    cityId:
+      label: "By-id"
+    cityName:
+      label: By
+    district:
+      label: Bydel
+    stateName:
+      label: Region
+    ulbName:
+      label: Lokal myndighed
+    wardId:
+      label: "Distrikts-id"
+    wardName:
+      label: Distrikt
+    wardNum:
+      label: Distriktsnummer
+    zoneId:
+      label: "Zone-id"
+    zoneName:
+      label: Zone
+  name:
+    label: Navn
+  observationDateTime:
+    label: Observeret
+  occupancy:
+    label: Belægning
+  occupancyDetectionType:
+    label: Måling af belægning
+    values:
+      balancing: "Tælling af ind- og udkørsler"
+      manual: Manuel
+      modelBased: Beregnet
+      none: Ingen
+      singleSpaceDetection: Sensor ved hver plads
+  occupancyModified:
+    label: Belægning opdateret
+  occupiedSpotNumber:
+    label: Optagne pladser
+  openingHours:
+    label: Åbningstider
+  outOfServiceSlotNumber:
+    label: Pladser ude af drift
+  parkingMode:
+    label: Parkeringsform
+    values:
+      echelonParking: Skråparkering
+      parallelParking: Parallelparkering
+      perpendicularParking: Vinkelret parkering
+  parkingSiteId:
+    label: "Parkeringsplads-id"
+  priceCurrency:
+    label: Valuta
+  priceRatePerMinute:
+    label: Pris pr. minut
+  requiredPermit:
+    label: Krævet tilladelse
+    values:
+      employeePermit: Tilladelse til ansatte
+      fairPermit: Tilladelse til messe
+      governmentPermit: Tilladelse fra myndighed
+      noPermitNeeded: Ingen tilladelse
+      residentPermit: Beboertilladelse
+      specificIdentifiedVehiclePermit: Tilladelse til et bestemt køretøj
+      studentPermit: Tilladelse til studerende
+      visitorPermit: Gæstetilladelse
+  reservationType:
+    label: Reservation
+    values:
+      mandatory: Påkrævet
+      notAvailable: Ikke muligt
+      optional: Valgfri
+      partly: Delvis
+  security:
+    label: Sikkerhed
+    values:
+      areaSeparatedFromSurroundings: Afskærmet område
+      cctv: Videoovervågning
+      dog: Vagthund
+      externalSecurity: Ekstern vagt
+      fences: Hegn
+      floodLight: Projektørlys
+      guard24hours: Vagt hele døgnet
+      lighting: Belysning
+      patrolled: Patruljeret
+      securityStaff: Vagtpersonale
+  specialLocation:
+    label: Særlig placering
+    values:
+      airportTerminal: Lufthavn
+      cableCarStation: Svævebane
+      campground: Campingplads
+      cinema: Biograf
+      coachStation: Busterminal
+      conventionCentre: Kongrescenter
+      exhibitionCentre: Udstillingscenter
+      ferryTerminal: Færgeterminal
+      hotel: Hotel
+      market: Marked
+      publicTransportStation: Station for kollektiv trafik
+      religiousCentre: Religiøst center
+      shoppingCentre: Indkøbscenter
+      skilift: Skilift
+      specificFacility: Bestemt anlæg
+      themePark: Forlystelsespark
+      trainStation: Togstation
+      vehicleOnRailTerminal: Biltogsterminal
+      other: Andet
+  status:
+    label: Status
+  totalSpotNumber:
+    label: Pladser i alt
+  twoWheelerSlots:
+    availableSpotNumber:
+      label: Ledige pladser til tohjulede
+    occupiedSpotNumber:
+      label: Optagne pladser til tohjulede
+    totalSpotNumber:
+      label: Pladser til tohjulede i alt
+  unclassifiedSlots:
+    availableSpotNumber:
+      label: Andre ledige pladser
+    occupiedSpotNumber:
+      label: Andre optagne pladser
+    totalSpotNumber:
+      label: Andre pladser i alt
+  usageScenario:
+    label: Anvendelse
+    values:
+      automaticParkingGuidance: Automatisk parkeringshenvisning
+      carSharing: Delebiler
+      dropOffWithValet: Aflevering til parkeringsservice
+      dropOffMechanical: Mekanisk aflevering
+      dropOff: Afsætning
+      eventParking: Parkering ved arrangementer
+      kissAndRide: Kys og kør
+      liftShare: Samkørsel
+      loadingBay: Læsseplads
+      overnightParking: Overnatning
+      parkAndCycle: Parkér og cykl
+      parkAndRide: Parkér og rejs
+      parkAndWalk: Parkér og gå
+      restArea: Rasteplads
+      serviceArea: Serviceområde
+      staffGuidesToSpace: Personale viser vej til pladsen
+      truckParking: Lastbilparkering
+      vehicleLift: Billift
+      other: Andet
+  vehicleEntranceCount:
+    label: Indkørte køretøjer
+  vehicleExitCount:
+    label: Udkørte køretøjer
+Bench:
+  armrest:
+    label: Armlæn
+  backrest:
+    label: Ryglæn
+  checkDate:
+    label: Senest kontrolleret
+  covered:
+    label: Overdækket
+  direction:
+    label: Retning
+    unit: grader
+  hostileArchitecture:
+    label: Afvisende design
+    values:
+      slanted: Skrå siddeflade
+      separatedSeats: Opdelte sæder
+      spikes: Pigge
+      other: Andet
+  inscription:
+    label: Inskription
+  lit:
+    label: Belyst
+  lyingDown:
+    label: Egnet til at ligge på
+  material:
+    label: Materiale
+    values:
+      wood: Træ
+      metal: Metal
+      steel: Stål
+      concrete: Beton
+      stone: Sten
+      granite: Granit
+      plastic: Plast
+  memorial:
+    label: Mindebænk
+  seats:
+    label: Siddepladser
+  seatsSeparated:
+    label: Adskilte sæder
+  twoSided:
+    label: Tosidet
+  wasteBasket:
+    label: Affaldsspand
+OffStreetParking:
+  status:
+    label: Status
+    values:
+      almostFull: Næsten fuld
+      closed: Lukket
+      closedAbnormal: Lukket ekstraordinært
+      full: Fuld
+      fullAtEntrance: Fuld ved indkørslen
+      open: Åben
+      openingTimesInForce: Følger åbningstiderne
+      spacesAvailable: Ledige pladser
+ParkingSpot:
+  category:
+    label: Kategori
+    values:
+      onStreet: På gaden
+      offStreet: Uden for gaden
+  length:
+    label: Længde
+    unit: m
+  status:
+    label: Status
+    values:
+      closed: Lukket
+      free: Ledig
+      occupied: Optaget
+      unknown: Ukendt
+  timeInstant:
+    label: Tidspunkt
+  width:
+    label: Bredde
+    unit: m
+PublicToilet:
+  accessNote:
+    label: Adgangsforhold
+  accessType:
+    label: Adgang
+    values:
+      public: Alle
+      customers: Kun kunder
+      permissive: "Alle, med tilladelse fra ejeren"
+  accessibleParking:
+    label: Handicapparkering i nærheden
+  adultChange:
+    label: Puslerum til voksne
+  adultChangeBringOwnSling:
+    label: "Lift, medbring egen sele"
+  adultChangeShower:
+    label: Bruser i puslerum til voksne
+  ambulantCubicle:
+    label: Toilet med støttegreb
+  babyCareRoom:
+    label: Babyrum
+  babyChange:
+    label: Puslebord
+  changingPlace:
+    label: "Changing Places-toilet"
+  chargeAmount:
+    label: Pris
+  chargeCurrency:
+    label: Valuta
+  communitySchemeName:
+    label: Toiletordning
+  disposal:
+    label: Toilettype
+    values:
+      flush: Træk og slip
+      chemical: Kemisk
+      pitLatrine: Latrin
+      bucket: Spand
+  drinkingWater:
+    label: Drikkevand
+  dumpPoint:
+    label: Tømmestation til autocampere
+  dumpPointWashout:
+    label: Skyllemulighed ved tømmestation
+  familyToilet:
+    label: Familietoilet
+  genderCategory:
+    label: Målgruppe
+    values:
+      female: Kvinder
+      male: Mænd
+      unisex: Unisex
+      allGender: Alle køn
+      childrenOnly: Kun børn
+  handDrying:
+    label: Håndtørring
+    values:
+      electricHandDryer: Håndtørrer
+      paperTowel: Papirhåndklæder
+      towel: Håndklæde
+  handwashing:
+    label: Håndvask
+  isAccessibleForFree:
+    label: Gratis
+  keyAccessOutsideOpeningHours:
+    label: Adgang med nøgle uden for åbningstid
+  keyRequired:
+    label: Kræver nøgle
+  keyScheme:
+    label: Nøgleordning
+    values:
+      RADAR: RADAR
+      MLAK: MLAK
+      Eurokey: Eurokey
+      other: Anden
+  mensPadDisposal:
+    label: Affaldsspand til bind på herretoilettet
+  menstrualProducts:
+    label: Menstruationsprodukter
+  parking:
+    label: Parkering i nærheden
+  paymentMethod:
+    label: Betaling
+    values:
+      coins: Mønter
+      cash: Kontanter
+      card: Kort
+      contactless: Kontaktløs
+      mobileApp: Mobilapp
+  sanitaryDisposal:
+    label: Affaldsspand til hygiejneartikler
+  sharpsDisposal:
+    label: Kanyleboks
+  shower:
+    label: Bruser
+  soap:
+    label: Sæbe
+  staffed:
+    label: Bemandet
+  toiletPosition:
+    label: Toiletform
+    values:
+      seated: Siddetoilet
+      squat: Hugtoilet
+      urinal: Pissoir
+  toiletType:
+    label: Installation
+    values:
+      fixed: Fast
+      automatic: Automatisk
+      portable: Mobil
+  transferSide:
+    label: Forflytning fra kørestol
+    values:
+      left: Fra venstre side
+      right: Fra højre side
+  wheelchairAccessible:
+    label: Kørestolsadgang
+    values:
+      "yes": Ja
+      limited: Delvis
+      "no": Nej
