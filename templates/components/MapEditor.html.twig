@@ -116,8 +116,9 @@
                                 {{ form_row(layer.icon) }}
                             </div>
 
-                            {# The paths in the first entities of the data set are the choices #}
-                            {# of each path field of the layer. #}
+                            {# The choices of each path field of the layer: the fields of the #}
+                            {# data model, with labels, and then the other paths in the first #}
+                            {# entities of the data set. Without a data model, only these paths. #}
                             {% set choices = this.pathChoices(layer.dataSet.vars.value) %}
                             {% if not layer.dataSet.vars.value %}
                                 <p class="m-0 text-sm text-text-muted">{{ 'builder.form.paths_empty'|trans }}</p>
