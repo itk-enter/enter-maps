@@ -30,7 +30,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *
  * If Enter does not answer, or the metadata is not valid, the catalog writes
  * a warning to the log, keeps nothing new in the cache, and gives null. The
- * builder then uses the sample of the data set, as before.
+ * path fields of the builder are then text fields.
  *
  * Example: forDataSet('osm-bench', 'da') gives the fields of Bench 0.0.1 with
  * the Danish texts.

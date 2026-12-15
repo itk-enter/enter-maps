@@ -8,8 +8,8 @@ use App\Builder\FieldSnapshot;
 use App\Enter\EnterClient;
 use App\Model\FieldDefinition;
 use App\Model\FieldKind;
-use App\Model\MetadataInterpreter;
 use App\Model\ModelCatalog;
+use App\Model\ModelFieldsFactory;
 use App\Tests\Support\FakeEnter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -40,9 +40,9 @@ final class FieldSnapshotTest extends TestCase
             'Bench.direction.unit' => 'grader',
             'Bench.seats.label' => 'Siddepladser',
             '_common.name.label' => 'Navn',
-        ], 'da', MetadataInterpreter::DOMAIN);
-        $translator->addResource('array', ['Bench.material.label' => 'Material', 'Bench.material.values.wood' => 'Wood'], 'en', MetadataInterpreter::DOMAIN);
-        $catalog = new ModelCatalog(new EnterClient($enter->client()), new MetadataInterpreter($translator), new ArrayAdapter(), new NullLogger());
+        ], 'da', ModelFieldsFactory::DOMAIN);
+        $translator->addResource('array', ['Bench.material.label' => 'Material', 'Bench.material.values.wood' => 'Wood'], 'en', ModelFieldsFactory::DOMAIN);
+        $catalog = new ModelCatalog(new EnterClient($enter->client()), new ModelFieldsFactory($translator), new ArrayAdapter(), new NullLogger());
         $this->snapshot = new FieldSnapshot($catalog);
     }
 

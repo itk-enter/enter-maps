@@ -8,7 +8,7 @@ use App\Builder\FieldSnapshot;
 use App\Builder\LayerDefaults;
 use App\MapConfig\InvalidMapConfigException;
 use App\MapConfig\MapConfigParser;
-use App\Model\MetadataInterpreter;
+use App\Model\ModelFieldsFactory;
 use App\Tests\Support\FakeEnter;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Translation\TranslatorBagInterface;
@@ -46,7 +46,7 @@ final class LayerDefaultsConfigTest extends KernelTestCase
     {
         $translator = self::getContainer()->get('translator');
         \assert($translator instanceof TranslatorBagInterface);
-        $interpreter = new MetadataInterpreter($translator);
+        $factory = new ModelFieldsFactory($translator);
 
         $missing = [];
         foreach (self::getContainer()->get(LayerDefaults::class)->all() as $type => $layer) {
@@ -56,7 +56,7 @@ final class LayerDefaultsConfigTest extends KernelTestCase
             }
             $metadata = json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);
             \assert(\is_array($metadata));
-            $fields = $interpreter->interpret($metadata, 'da');
+            $fields = $factory->fromMetadata($metadata, 'da');
 
             $layerFields = ['subtitle' => $layer['row']['subtitle'] ?? null];
             foreach ($layer['detail'] ?? [] as $index => $field) {

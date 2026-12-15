@@ -7,8 +7,8 @@ namespace App\Tests\Unit\Builder;
 use App\Builder\FieldSnapshot;
 use App\Builder\LayerDefaults;
 use App\Enter\EnterClient;
-use App\Model\MetadataInterpreter;
 use App\Model\ModelCatalog;
+use App\Model\ModelFieldsFactory;
 use App\Tests\Support\FakeEnter;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -33,8 +33,8 @@ final class LayerDefaultsTest extends TestCase
         $client = new EnterClient($this->enter->client());
         $translator = new Translator('da');
         $translator->addLoader('array', new ArrayLoader());
-        $translator->addResource('array', ['_common.description.label' => 'Beskrivelse', 'Bench.material.label' => 'Materiale', 'Bench.material.values.wood' => 'Træ', 'Bench.direction.label' => 'Retning', 'Bench.direction.unit' => 'grader'], 'da', MetadataInterpreter::DOMAIN);
-        $catalog = new ModelCatalog($client, new MetadataInterpreter($translator), new ArrayAdapter(), new NullLogger());
+        $translator->addResource('array', ['_common.description.label' => 'Beskrivelse', 'Bench.material.label' => 'Materiale', 'Bench.material.values.wood' => 'Træ', 'Bench.direction.label' => 'Retning', 'Bench.direction.unit' => 'grader'], 'da', ModelFieldsFactory::DOMAIN);
+        $catalog = new ModelCatalog($client, new ModelFieldsFactory($translator), new ArrayAdapter(), new NullLogger());
 
         $this->defaults = new LayerDefaults([
             LayerDefaults::DEFAULT_KEY => ['colour' => '#3661d8'],
