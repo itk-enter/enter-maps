@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+* [PR-38](https://github.com/itk-enter/enter-maps/pull/38)
+  Added `ModelCatalog`, which gives the fields of a data set from the model metadata of Enter, with Danish texts
 * [PR-37](https://github.com/itk-enter/enter-maps/pull/37)
   Added a link to the front page on the pages after the logout
 * [PR-36](https://github.com/itk-enter/enter-maps/pull/36)

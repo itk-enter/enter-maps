@@ -63,10 +63,67 @@ final readonly class EnterClient
                 title: $item['title'],
                 model: \is_string($item['model'] ?? null) ? $item['model'] : null,
                 contextUrl: \is_string($item['context_url'] ?? null) ? $item['context_url'] : null,
+                modelVersion: \is_string($item['model_version'] ?? null) ? $item['model_version'] : null,
+                metadataPath: $this->metadataPath($item['metadata_url'] ?? null),
             );
         }
 
         return $dataSets;
+    }
+
+    /**
+     * Gets the metadata of a data model: its attributes as JSON Schema.
+     *
+     * @param string $path the path of the metadata on ENTER_BASE_URI, from DataSet::$metadataPath
+     *
+     * @return array<mixed> the decoded metadata
+     *
+     * @throws \InvalidArgumentException if $path is not a path on ENTER_BASE_URI
+     * @throws EnterUnavailableException
+     */
+    public function getModelMetadata(string $path): array
+    {
+        if (!$this->isPath($path)) {
+            throw new \InvalidArgumentException(\sprintf('"%s" is not a path on the base URI of Enter.', $path));
+        }
+
+        return $this->get($path, [])[0];
+    }
+
+    /**
+     * Gets the path and the query from the "metadata_url" of a data set.
+     * getModelMetadata() then requests them on ENTER_BASE_URI.
+     *
+     * The URL comes from the data of Enter, and the server does not request a
+     * URL from data. Only the path goes on, so a bad /sources.json cannot make
+     * the server request another host than Enter. The path can have any form,
+     * because Enter decides the paths of its metadata.
+     *
+     * @return string|null the path, or null if there is no URL or no path
+     */
+    private function metadataPath(mixed $url): ?string
+    {
+        if (!\is_string($url)) {
+            return null;
+        }
+
+        $path = parse_url($url, \PHP_URL_PATH);
+        $query = parse_url($url, \PHP_URL_QUERY);
+        if (!\is_string($path) || !$this->isPath($path)) {
+            return null;
+        }
+
+        return \is_string($query) && '' !== $query ? $path.'?'.$query : $path;
+    }
+
+    /**
+     * Tells if a value is a path on the base URI. A value that starts with
+     * "//" is not a path, because the client reads the text after it as a
+     * host.
+     */
+    private function isPath(string $value): bool
+    {
+        return str_starts_with($value, '/') && !str_starts_with($value, '//');
     }
 
     /**
