@@ -6,8 +6,8 @@ namespace App\Tests\Unit\Model;
 
 use App\Model\FieldDefinition;
 use App\Model\FieldKind;
-use App\Model\ModelFieldsFactory;
 use App\Model\ModelFields;
+use App\Model\ModelFieldsFactory;
 use App\Tests\Support\FakeEnter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

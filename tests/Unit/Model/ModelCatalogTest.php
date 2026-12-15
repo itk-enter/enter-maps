@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Model;
 
 use App\Enter\EnterClient;
-use App\Model\ModelFieldsFactory;
 use App\Model\ModelCatalog;
+use App\Model\ModelFieldsFactory;
 use App\Tests\Support\FakeEnter;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
