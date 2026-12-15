@@ -21,12 +21,6 @@ final readonly class EnterClient
     private const string ENTITIES_PATH = '/ngsi-ld/v1/entities';
 
     /**
-     * The form of the path of a metadata file. Enter Maps requests only paths
-     * of this form, on the base URI of Enter.
-     */
-    public const string METADATA_PATH_PATTERN = '#^/models/v\d+/[A-Za-z][A-Za-z0-9]*\.json$#';
-
-    /**
      * Stops a broker that always links a next page. 100 pages is 100 000 entities.
      */
     public const int MAX_PAGES = 100;
@@ -80,32 +74,32 @@ final readonly class EnterClient
     /**
      * Gets the metadata of a data model: its attributes as JSON Schema.
      *
-     * @param string $path the path of the metadata, from DataSet::$metadataPath
+     * @param string $path the path of the metadata on ENTER_BASE_URI, from DataSet::$metadataPath
      *
      * @return array<mixed> the decoded metadata
      *
-     * @throws \InvalidArgumentException if the path does not have the form of METADATA_PATH_PATTERN
+     * @throws \InvalidArgumentException if $path is not a path on ENTER_BASE_URI
      * @throws EnterUnavailableException
      */
     public function getModelMetadata(string $path): array
     {
-        if (1 !== preg_match(self::METADATA_PATH_PATTERN, $path)) {
-            throw new \InvalidArgumentException(\sprintf('"%s" is not the path of a metadata file.', $path));
+        if (!self::isPath($path)) {
+            throw new \InvalidArgumentException(\sprintf('"%s" is not a path on the base URI of Enter.', $path));
         }
 
         return $this->get($path, [])[0];
     }
 
     /**
-     * Gets the path from the "metadata_url" of a data set. getModelMetadata()
-     * then requests this path on ENTER_BASE_URI.
+     * Gets the path and the query from the "metadata_url" of a data set.
+     * getModelMetadata() then requests them on ENTER_BASE_URI.
      *
      * The URL comes from the data of Enter, and the server does not request a
-     * URL from data. Only a path of the form of METADATA_PATH_PATTERN is
-     * accepted, so a bad /sources.json cannot make the server request another
-     * address.
+     * URL from data. Only the path goes on, so a bad /sources.json cannot make
+     * the server request another host than Enter. The path can have any form,
+     * because Enter decides the paths of its metadata.
      *
-     * @return string|null the path, or null if there is no URL or the path does not have the form of METADATA_PATH_PATTERN
+     * @return string|null the path, or null if there is no URL or no path
      */
     private function metadataPath(mixed $url): ?string
     {
@@ -114,8 +108,22 @@ final readonly class EnterClient
         }
 
         $path = parse_url($url, \PHP_URL_PATH);
+        $query = parse_url($url, \PHP_URL_QUERY);
+        if (!\is_string($path) || !self::isPath($path)) {
+            return null;
+        }
 
-        return \is_string($path) && 1 === preg_match(self::METADATA_PATH_PATTERN, $path) ? $path : null;
+        return \is_string($query) && '' !== $query ? $path.'?'.$query : $path;
+    }
+
+    /**
+     * Tells if a value is a path on the base URI. A value that starts with
+     * "//" is not a path, because the client reads the text after it as a
+     * host.
+     */
+    private static function isPath(string $value): bool
+    {
+        return str_starts_with($value, '/') && !str_starts_with($value, '//');
     }
 
     /**
