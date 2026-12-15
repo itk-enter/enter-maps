@@ -10,9 +10,9 @@ use Symfony\Component\Translation\TranslatorBagInterface;
 
 /**
  * Makes the fields of a data model from its metadata on Enter and the texts
- * of Enter Maps. The metadata is the decoded JSON of /models/v1/{Model}.json:
- * "model", "modelVersion", "required" and "attributes", where each attribute
- * is JSON Schema with "x-ngsi".
+ * of Enter Maps. The metadata is the decoded JSON of a metadata file on
+ * Enter: "model", "modelVersion", "required" and "attributes", where each
+ * attribute is JSON Schema with "x-ngsi".
  *
  * Each attribute gets one FieldKind. An object with "properties" gives one
  * field for each property, with a dot path, e.g. "address.streetAddress".
@@ -27,7 +27,7 @@ use Symfony\Component\Translation\TranslatorBagInterface;
  *
  * The class reads no files and sends no requests, so it is easy to test.
  */
-final readonly class MetadataInterpreter
+final readonly class ModelFieldsFactory
 {
     public const string DOMAIN = 'models';
 
@@ -58,7 +58,7 @@ final readonly class MetadataInterpreter
      *
      * @throws \InvalidArgumentException if the metadata has no "model" or no "attributes"
      */
-    public function interpret(array $metadata, string $locale): ModelFields
+    public function fromMetadata(array $metadata, string $locale): ModelFields
     {
         $model = $metadata['model'] ?? null;
         $attributes = $metadata['attributes'] ?? null;

@@ -6,7 +6,7 @@ namespace App\Model;
 
 /**
  * The fields of one data model in one version, in the order of the metadata.
- * MetadataInterpreter makes it, and ModelCatalog gives it for a data set.
+ * ModelFieldsFactory makes it, and ModelCatalog gives it for a data set.
  */
 final readonly class ModelFields
 {

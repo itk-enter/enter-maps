@@ -34,11 +34,11 @@ final readonly class ModelCatalog
     private const int NO_METADATA_LIFETIME = 60;
 
     /**
-     * Uses Enter for the metadata, the interpreter for the fields, the cache of the builder, and the log for warnings.
+     * Uses Enter for the metadata, the factory for the fields, the cache of the builder, and the log for warnings.
      */
     public function __construct(
         private EnterClient $enter,
-        private MetadataInterpreter $interpreter,
+        private ModelFieldsFactory $factory,
         #[Autowire(service: 'cache.builder')]
         private CacheItemPoolInterface $cache,
         private LoggerInterface $logger,
@@ -61,7 +61,7 @@ final readonly class ModelCatalog
         }
 
         try {
-            return $this->interpreter->interpret($metadata, $locale);
+            return $this->factory->fromMetadata($metadata, $locale);
         } catch (\InvalidArgumentException $exception) {
             $this->logger->warning('The metadata of the data set "{dataSet}" is not valid: {reason}', ['dataSet' => $dataSetId, 'reason' => $exception->getMessage()]);
 

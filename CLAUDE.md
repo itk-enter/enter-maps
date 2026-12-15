@@ -81,7 +81,7 @@ src/Entity/MapConfiguration.php    The stored configuration, on itk-dev/entity-b
 src/Entity/User.php                A user of the builder, made on the first login with OpenID Connect
 src/Form/                          The Symfony form types of the map form
 src/MapConfig/                     MapConfigParser, the config value objects and MapConfigurationFactory
-src/Model/                         The fields of the data models: MetadataInterpreter reads the metadata of Enter, ModelCatalog gives it for a data set
+src/Model/                         The fields of the data models: ModelFieldsFactory reads the metadata of Enter, ModelCatalog gives it for a data set
 src/Renderer/                      The converter of each renderer, the base maps and the icons
 src/Security/                      The login on itk-dev/openid-connect-bundle: the authenticator, the user and the pages of a denied access
 src/Security/Citizen/              The login of citizens: Citizen, its pseudonym, the authenticator and the user provider

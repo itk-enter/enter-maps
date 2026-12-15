@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Model;
 
 /**
- * The kind of a field of a data model. MetadataInterpreter gives each
+ * The kind of a field of a data model. ModelFieldsFactory gives each
  * attribute in the metadata of Enter one kind. The kind tells how the map
  * shows the value, which filters the builder offers, and which input the
  * contribution form shows.

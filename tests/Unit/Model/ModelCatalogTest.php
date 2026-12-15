@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Model;
 
 use App\Enter\EnterClient;
-use App\Model\MetadataInterpreter;
+use App\Model\ModelFieldsFactory;
 use App\Model\ModelCatalog;
 use App\Tests\Support\FakeEnter;
 use PHPUnit\Framework\TestCase;
@@ -33,7 +33,7 @@ final class ModelCatalogTest extends TestCase
         ];
         $this->enter->models['Broken'] = ['model' => 'Broken'];
         $this->logger = new BufferingLogger();
-        $this->catalog = new ModelCatalog(new EnterClient($this->enter->client()), new MetadataInterpreter(new Translator('da')), new ArrayAdapter(), $this->logger);
+        $this->catalog = new ModelCatalog(new EnterClient($this->enter->client()), new ModelFieldsFactory(new Translator('da')), new ArrayAdapter(), $this->logger);
     }
 
     public function testGivesTheFieldsOfTheModelOfTheDataSetAndKeepsTheMetadata(): void
