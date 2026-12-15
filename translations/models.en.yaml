@@ -1,4 +1,4 @@
-# The texts of the fields of the data models of Enter, for App\Model\MetadataInterpreter.
+# The texts of the fields of the data models of Enter, for App\Model\ModelFieldsFactory.
 # The keys are {Model}.{path}.label, .unit and .values.{code}. "_common" has the texts of all models.
 _common:
   acceptedPaymentMethod:

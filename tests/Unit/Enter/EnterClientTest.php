@@ -38,8 +38,10 @@ final class EnterClientTest extends TestCase
         $enter = new FakeEnter();
         $enter->dataSets = [
             ['id' => 'benches', 'title' => 'Benches', 'model' => 'Bench', 'model_version' => '0.0.1', 'metadata_url' => 'https://enter.example.org/models/v1/Bench.json'],
-            ['id' => 'other-host-path', 'title' => 'Other', 'metadata_url' => 'https://evil.example/etc/passwd'],
-            ['id' => 'traversal', 'title' => 'Traversal', 'metadata_url' => 'https://enter.example.org/models/v1/../../secret.json'],
+            ['id' => 'other-form', 'title' => 'Other form', 'metadata_url' => 'https://enter.example.org/metadata/bench?version=2'],
+            ['id' => 'other-host', 'title' => 'Other host', 'metadata_url' => 'https://evil.example/etc/passwd'],
+            ['id' => 'host-in-path', 'title' => 'Host in the path', 'metadata_url' => 'https://enter.example.org//evil.example/x'],
+            ['id' => 'no-path', 'title' => 'No path', 'metadata_url' => 'https://enter.example.org'],
             ['id' => 'not-text', 'title' => 'Not text', 'model_version' => 1, 'metadata_url' => ['/models/v1/Bench.json']],
         ];
 
@@ -47,8 +49,12 @@ final class EnterClientTest extends TestCase
 
         $this->assertSame('0.0.1', $dataSets['benches']->modelVersion);
         $this->assertSame('/models/v1/Bench.json', $dataSets['benches']->metadataPath);
-        $this->assertNull($dataSets['other-host-path']->metadataPath);
-        $this->assertNull($dataSets['traversal']->metadataPath);
+        // Enter decides the form of the path, and a query stays.
+        $this->assertSame('/metadata/bench?version=2', $dataSets['other-form']->metadataPath);
+        // Only the path goes on, so the client requests it on Enter, not on the other host.
+        $this->assertSame('/etc/passwd', $dataSets['other-host']->metadataPath);
+        $this->assertNull($dataSets['host-in-path']->metadataPath);
+        $this->assertNull($dataSets['no-path']->metadataPath);
         $this->assertNull($dataSets['not-text']->modelVersion);
         $this->assertNull($dataSets['not-text']->metadataPath);
     }
@@ -63,15 +69,17 @@ final class EnterClientTest extends TestCase
         $this->assertSame(['http://enter.example/models/v1/Bench.json'], $enter->requests);
     }
 
-    public function testGetModelMetadataRefusesAnotherPath(): void
+    public function testGetModelMetadataRefusesAValueThatIsNotAPathOnEnter(): void
     {
         $enter = new FakeEnter();
 
-        try {
-            new EnterClient($enter->client())->getModelMetadata('/ngsi-ld/v1/entities');
-            $this->fail('No exception');
-        } catch (\InvalidArgumentException) {
-            $this->assertSame([], $enter->requests);
+        foreach (['//evil.example/models/v1/Bench.json', 'https://evil.example/models/v1/Bench.json', 'models/v1/Bench.json'] as $value) {
+            try {
+                new EnterClient($enter->client())->getModelMetadata($value);
+                $this->fail('No exception for '.$value);
+            } catch (\InvalidArgumentException) {
+                $this->assertSame([], $enter->requests, $value);
+            }
         }
     }
 

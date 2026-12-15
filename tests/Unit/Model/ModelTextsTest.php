@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Model;
 
 use App\Model\FieldKind;
-use App\Model\MetadataInterpreter;
 use App\Model\ModelFields;
+use App\Model\ModelFieldsFactory;
 use App\Tests\Support\FakeEnter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -45,7 +45,7 @@ final class ModelTextsTest extends TestCase
         $unknown = [];
         foreach ($texts as $section => $paths) {
             \assert(\is_array($paths));
-            $sectionModels = MetadataInterpreter::COMMON === $section ? $models : array_intersect_key($models, [$section => true]);
+            $sectionModels = ModelFieldsFactory::COMMON === $section ? $models : array_intersect_key($models, [$section => true]);
             $this->assertNotSame([], $sectionModels, \sprintf('The section "%s" is not a model.', $section));
             foreach ($this->keys($paths) as $key) {
                 if (!$this->exists($sectionModels, $key)) {
@@ -61,8 +61,8 @@ final class ModelTextsTest extends TestCase
     {
         $translator = $this->translator();
         $catalogue = $translator->getCatalogue('da');
-        $defined = static fn (string $model, string $key): bool => $catalogue->defines($model.'.'.$key, MetadataInterpreter::DOMAIN)
-            || $catalogue->defines(MetadataInterpreter::COMMON.'.'.$key, MetadataInterpreter::DOMAIN);
+        $defined = static fn (string $model, string $key): bool => $catalogue->defines($model.'.'.$key, ModelFieldsFactory::DOMAIN)
+            || $catalogue->defines(ModelFieldsFactory::COMMON.'.'.$key, ModelFieldsFactory::DOMAIN);
 
         $missing = [];
         foreach ($this->models($translator, 'da') as $model => $fields) {
@@ -84,7 +84,7 @@ final class ModelTextsTest extends TestCase
         $translator = new Translator('da');
         $translator->addLoader('yaml', new YamlFileLoader());
         foreach (['da', 'en'] as $locale) {
-            $translator->addResource('yaml', self::TRANSLATIONS.'/models.'.$locale.'.yaml', $locale, MetadataInterpreter::DOMAIN);
+            $translator->addResource('yaml', self::TRANSLATIONS.'/models.'.$locale.'.yaml', $locale, ModelFieldsFactory::DOMAIN);
         }
 
         return $translator;
@@ -95,13 +95,13 @@ final class ModelTextsTest extends TestCase
      */
     private function models(Translator $translator, string $locale): array
     {
-        $interpreter = new MetadataInterpreter($translator);
+        $factory = new ModelFieldsFactory($translator);
 
         $models = [];
         foreach (glob(FakeEnter::METADATA_DIR.'/*.json') ?: [] as $file) {
             $metadata = json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);
             \assert(\is_array($metadata));
-            $fields = $interpreter->interpret($metadata, $locale);
+            $fields = $factory->fromMetadata($metadata, $locale);
             $models[$fields->model] = $fields;
         }
 

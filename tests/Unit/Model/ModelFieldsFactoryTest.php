@@ -6,8 +6,8 @@ namespace App\Tests\Unit\Model;
 
 use App\Model\FieldDefinition;
 use App\Model\FieldKind;
-use App\Model\MetadataInterpreter;
 use App\Model\ModelFields;
+use App\Model\ModelFieldsFactory;
 use App\Tests\Support\FakeEnter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -18,7 +18,7 @@ use Symfony\Component\Translation\Translator;
  * The tests read the committed metadata files in tests/Fixtures/models/v1,
  * which are copies of the files on staging.
  */
-final class MetadataInterpreterTest extends TestCase
+final class ModelFieldsFactoryTest extends TestCase
 {
     /**
      * @return iterable<string, array{string, string, FieldKind}>
@@ -48,12 +48,12 @@ final class MetadataInterpreterTest extends TestCase
     #[DataProvider('kinds')]
     public function testGivesEachAttributeAKind(string $model, string $path, FieldKind $kind): void
     {
-        $this->assertSame($kind, $this->field($this->interpret($model), $path)->kind);
+        $this->assertSame($kind, $this->field($this->modelFields($model), $path)->kind);
     }
 
     public function testMakesOneFieldForEachPropertyOfAnObject(): void
     {
-        $fields = $this->interpret('Bench');
+        $fields = $this->modelFields('Bench');
 
         $this->assertNull($fields->get('address'));
         $this->assertSame('Street address', $this->field($fields, 'address.streetAddress')->label);
@@ -62,7 +62,7 @@ final class MetadataInterpreterTest extends TestCase
 
     public function testReadsTheCodesTheLimitsAndTheRequiredAttributes(): void
     {
-        $bench = $this->interpret('Bench');
+        $bench = $this->modelFields('Bench');
 
         $this->assertSame(['wood' => 'wood', 'metal' => 'metal', 'steel' => 'steel', 'concrete' => 'concrete', 'stone' => 'stone', 'granite' => 'granite', 'plastic' => 'plastic'], $this->field($bench, 'material')->options);
         $this->assertSame(['slanted', 'separatedSeats', 'spikes', 'other'], array_keys($this->field($bench, 'hostileArchitecture')->options));
@@ -77,10 +77,10 @@ final class MetadataInterpreterTest extends TestCase
         $this->assertNull($direction->maximum);
         $this->assertStringContainsString('degrees clockwise from north', (string) $direction->description);
 
-        $this->assertSame(0.0, $this->field($this->interpret('OffStreetParking'), 'maximumAllowedHeight')->exclusiveMinimum);
-        $this->assertSame(1.0, $this->field($this->interpret('OffStreetParking'), 'occupancy')->maximum);
+        $this->assertSame(0.0, $this->field($this->modelFields('OffStreetParking'), 'maximumAllowedHeight')->exclusiveMinimum);
+        $this->assertSame(1.0, $this->field($this->modelFields('OffStreetParking'), 'occupancy')->maximum);
 
-        $spot = $this->interpret('ParkingSpot');
+        $spot = $this->modelFields('ParkingSpot');
         $this->assertTrue($this->field($spot, 'status')->required);
         $this->assertFalse($this->field($spot, 'name')->required);
     }
@@ -96,9 +96,9 @@ final class MetadataInterpreterTest extends TestCase
             '_common.name.label' => 'Navn',
             '_common.material.label' => 'Not used, the model has a text',
             '_common.address.streetAddress.label' => 'Adresse',
-        ], 'da', MetadataInterpreter::DOMAIN);
+        ], 'da', ModelFieldsFactory::DOMAIN);
 
-        $bench = $this->interpret('Bench', $translator);
+        $bench = $this->modelFields('Bench', $translator);
 
         $material = $this->field($bench, 'material');
         $this->assertSame('Materiale', $material->label);
@@ -116,14 +116,14 @@ final class MetadataInterpreterTest extends TestCase
         $translator = new Translator('en');
         $translator->setFallbackLocales(['da']);
         $translator->addLoader('array', new ArrayLoader());
-        $translator->addResource('array', ['Bench.material.label' => 'Materiale'], 'da', MetadataInterpreter::DOMAIN);
+        $translator->addResource('array', ['Bench.material.label' => 'Materiale'], 'da', ModelFieldsFactory::DOMAIN);
 
-        $this->assertSame('Material', $this->field($this->interpret('Bench', $translator, 'en'), 'material')->label);
+        $this->assertSame('Material', $this->field($this->modelFields('Bench', $translator, 'en'), 'material')->label);
     }
 
     public function testSkipsAttributesAndCodesThatAreNotValid(): void
     {
-        $fields = new MetadataInterpreter(new Translator('da'))->interpret([
+        $fields = new ModelFieldsFactory(new Translator('da'))->fromMetadata([
             'model' => 'Test',
             'attributes' => [
                 'kind' => ['type' => 'string', 'enum' => ['a', ['not', 'a', 'code'], 2]],
@@ -160,7 +160,7 @@ final class MetadataInterpreterTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        new MetadataInterpreter(new Translator('da'))->interpret($metadata, 'da');
+        new ModelFieldsFactory(new Translator('da'))->fromMetadata($metadata, 'da');
     }
 
     /**
@@ -178,15 +178,15 @@ final class MetadataInterpreterTest extends TestCase
     #[DataProvider('names')]
     public function testMakesATextFromTheName(string $path, string $text): void
     {
-        $this->assertSame($text, MetadataInterpreter::humanize($path));
+        $this->assertSame($text, ModelFieldsFactory::humanize($path));
     }
 
-    private function interpret(string $model, ?Translator $translator = null, string $locale = 'da'): ModelFields
+    private function modelFields(string $model, ?Translator $translator = null, string $locale = 'da'): ModelFields
     {
         $metadata = json_decode((string) file_get_contents(FakeEnter::METADATA_DIR.'/'.$model.'.json'), true, flags: \JSON_THROW_ON_ERROR);
         \assert(\is_array($metadata));
 
-        return new MetadataInterpreter($translator ?? new Translator($locale))->interpret($metadata, $locale);
+        return new ModelFieldsFactory($translator ?? new Translator($locale))->fromMetadata($metadata, $locale);
     }
 
     private function field(ModelFields $fields, string $path): FieldDefinition
