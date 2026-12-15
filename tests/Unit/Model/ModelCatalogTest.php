@@ -19,6 +19,8 @@ final class ModelCatalogTest extends TestCase
 
     private BufferingLogger $logger;
 
+    private ArrayAdapter $cache;
+
     private ModelCatalog $catalog;
 
     protected function setUp(): void
@@ -26,6 +28,7 @@ final class ModelCatalogTest extends TestCase
         $this->enter = new FakeEnter();
         $this->enter->dataSets = [
             ['id' => 'osm-bench', 'title' => 'Bænke', 'model' => 'Bench', 'model_version' => '0.0.1', 'metadata_url' => 'https://enter.example.org/models/v1/Bench.json'],
+            ['id' => 'merged-benches', 'title' => 'Bænke, samlet', 'model' => 'Bench', 'model_version' => '0.0.1', 'metadata_url' => 'https://enter.example.org/models/v1/Bench.json'],
             ['id' => 'no-metadata', 'title' => 'Uden metadata', 'model' => 'Bench'],
             ['id' => 'wrong-link', 'title' => 'Forkert link', 'model' => 'PublicToilet', 'model_version' => '0.0.2', 'metadata_url' => 'https://enter.example.org/models/v1/Bench.json'],
             ['id' => 'missing-file', 'title' => 'Ingen fil', 'model' => 'Unknown', 'metadata_url' => 'https://enter.example.org/models/v1/Unknown.json'],
@@ -33,7 +36,8 @@ final class ModelCatalogTest extends TestCase
         ];
         $this->enter->models['Broken'] = ['model' => 'Broken'];
         $this->logger = new BufferingLogger();
-        $this->catalog = new ModelCatalog(new EnterClient($this->enter->client()), new ModelFieldsFactory(new Translator('da')), new ArrayAdapter(), $this->logger);
+        $this->cache = new ArrayAdapter();
+        $this->catalog = new ModelCatalog(new EnterClient($this->enter->client()), new ModelFieldsFactory(new Translator('da')), $this->cache, $this->logger);
     }
 
     public function testGivesTheFieldsOfTheModelOfTheDataSetAndKeepsTheMetadata(): void
@@ -48,6 +52,30 @@ final class ModelCatalogTest extends TestCase
         $this->assertNotNull($this->catalog->forDataSet('osm-bench', 'en'));
         $this->assertCount($requests, $this->enter->requests, 'The second call uses the cache.');
         $this->assertSame([], $this->logger->cleanLogs());
+    }
+
+    public function testRequestsTheMetadataOfAPathOnce(): void
+    {
+        $this->assertSame('Bench', $this->catalog->forDataSet('osm-bench', 'da')?->model);
+        $this->assertSame('Bench', $this->catalog->forDataSet('merged-benches', 'da')?->model);
+
+        // The two data sets have the same metadata, and a version of the metadata never changes.
+        $this->assertCount(1, array_filter($this->enter->requests, static fn (string $url): bool => str_ends_with($url, '/models/v1/Bench.json')));
+    }
+
+    public function testGetsTheMetadataAgainIfTheCacheHasOnlyTheLink(): void
+    {
+        $this->assertNotNull($this->catalog->forDataSet('osm-bench', 'da'));
+        $this->cache->deleteItem(ModelCatalog::metadataKey('/models/v1/Bench.json'));
+        $requests = \count($this->enter->requests);
+
+        $this->assertNotNull($this->catalog->forDataSet('osm-bench', 'da'));
+        $this->assertSame(['http://enter.example/models/v1/Bench.json'], \array_slice($this->enter->requests, $requests), 'The link comes from the cache, so /sources.json is not read.');
+
+        $this->cache->deleteItem(ModelCatalog::metadataKey('/models/v1/Bench.json'));
+        $this->enter->down = true;
+        $this->assertNull($this->catalog->forDataSet('osm-bench', 'da'));
+        $this->assertCount(1, $this->logger->cleanLogs());
     }
 
     public function testGivesNullForADataSetWithoutMetadataAndKeepsThat(): void
