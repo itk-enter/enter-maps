@@ -83,7 +83,7 @@ final readonly class EnterClient
      */
     public function getModelMetadata(string $path): array
     {
-        if (!self::isPath($path)) {
+        if (!$this->isPath($path)) {
             throw new \InvalidArgumentException(\sprintf('"%s" is not a path on the base URI of Enter.', $path));
         }
 
@@ -109,7 +109,7 @@ final readonly class EnterClient
 
         $path = parse_url($url, \PHP_URL_PATH);
         $query = parse_url($url, \PHP_URL_QUERY);
-        if (!\is_string($path) || !self::isPath($path)) {
+        if (!\is_string($path) || !$this->isPath($path)) {
             return null;
         }
 
@@ -121,7 +121,7 @@ final readonly class EnterClient
      * "//" is not a path, because the client reads the text after it as a
      * host.
      */
-    private static function isPath(string $value): bool
+    private function isPath(string $value): bool
     {
         return str_starts_with($value, '/') && !str_starts_with($value, '//');
     }
