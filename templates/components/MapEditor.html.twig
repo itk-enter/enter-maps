@@ -170,9 +170,15 @@
                                     {% else %}
                                         {% do layer.combine.setRendered %}
                                     {% endif %}
+                                    {# The path of a condition offers only the fields of the model that a filter can use. #}
+                                    {% set conditionChoices = this.pathChoices(layer.dataSet.vars.value, true) %}
                                     {% for condition in layer.conditions %}
                                         {% set operator = condition.operator.vars.value %}
-                                        {% set type = condition.type.vars.value %}
+                                        {# For a field of the model, the kind of the field gives the type, the #}
+                                        {# operators and the codes. See App\Builder\ModelConditions. #}
+                                        {% set rules = this.conditionRules(layer.dataSet.vars.value, condition.path.vars.value) %}
+                                        {% set type = rules ? rules.type : condition.type.vars.value %}
+                                        {% set codes = rules ? rules.field.options : [] %}
                                         <fieldset class="{{ card }}">
                                             <legend class="sr-only">{{ 'builder.form.condition_heading'|trans({'%number%': loop.index}) }}</legend>
                                             <div class="flex items-center justify-between gap-2">
@@ -180,17 +186,33 @@
                                                 {{ form_widget(condition.vars.button_delete, {attr: {'aria-label': 'builder.form.condition_delete_label'|trans({'%number%': loop.index})}}) }}
                                             </div>
                                             <div class="{{ grid }}">
-                                                {{ form_row(condition.path, {choices: choices}) }}
-                                                {{ form_row(condition.operator) }}
-                                                {% if operator == 'isNull' %}
+                                                {{ form_row(condition.path, {choices: conditionChoices}) }}
+                                                {% if rules %}
+                                                    {{ form_row(condition.operator, {choices: condition.operator.vars.choices|filter(choice => choice.value in rules.operators)}) }}
+                                                {% else %}
+                                                    {{ form_row(condition.operator) }}
+                                                {% endif %}
+                                                {% if operator == 'isNull' or rules %}
                                                     {% do condition.type.setRendered %}
                                                 {% else %}
                                                     {{ form_row(condition.type) }}
                                                 {% endif %}
-                                                {% if operator == 'in' %}
+                                                {% if operator == 'in' and codes is not empty %}
+                                                    <twig:Form:Fieldset legend="{{ 'builder.form.values'|trans }}">
+                                                        {% set checked = condition.values.vars.value|split('\n')|map(code => code|trim) %}
+                                                        {% for code, text in codes %}
+                                                            <twig:Form:Checkbox value="{{ code }}" :checked="code in checked" name="{{ condition.values.vars.full_name }}[]">{{ text }}</twig:Form:Checkbox>
+                                                        {% endfor %}
+                                                        {{ form_errors(condition.values) }}
+                                                    </twig:Form:Fieldset>
+                                                {% elseif operator == 'in' %}
                                                     {{ form_row(condition.values) }}
                                                 {% elseif operator != 'isNull' and type == 'boolean' %}
                                                     {{ form_row(condition.flag) }}
+                                                {% elseif operator != 'isNull' and codes is not empty %}
+                                                    {{ form_row(condition.value, {codes: codes}) }}
+                                                {% elseif operator != 'isNull' and rules and type == 'number' %}
+                                                    {{ form_row(condition.value, {type: 'number', attr: {min: rules.min, max: rules.max, step: rules.step}|filter(limit => limit is not null)}) }}
                                                 {% elseif operator != 'isNull' %}
                                                     {{ form_row(condition.value) }}
                                                 {% endif %}
