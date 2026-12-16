@@ -101,7 +101,7 @@ final class FieldSnapshotTest extends TestCase
                 ],
             ],
         ]), false);
-        \assert($config instanceof \stdClass);
+        assert($config instanceof \stdClass);
 
         $this->snapshot->applyToConfig($config);
 

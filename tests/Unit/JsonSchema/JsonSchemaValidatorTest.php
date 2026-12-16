@@ -13,7 +13,7 @@ final class JsonSchemaValidatorTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->validator = new JsonSchemaValidator(\dirname(__DIR__, 3).'/config/schema');
+        $this->validator = new JsonSchemaValidator(dirname(__DIR__, 3).'/config/schema');
     }
 
     public function testGivesNoErrorsForValidData(): void

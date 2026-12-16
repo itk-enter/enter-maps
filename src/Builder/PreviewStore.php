@@ -40,7 +40,7 @@ final readonly class PreviewStore
         /** @var array<string, string> $previews */
         $previews = $session->get(self::SESSION_KEY, []);
         $previews[$token] = json_encode($settings, \JSON_THROW_ON_ERROR);
-        $session->set(self::SESSION_KEY, \array_slice($previews, -self::MAX_PREVIEWS, preserve_keys: true));
+        $session->set(self::SESSION_KEY, array_slice($previews, -self::MAX_PREVIEWS, preserve_keys: true));
 
         return $token;
     }

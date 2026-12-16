@@ -45,7 +45,7 @@ final readonly class CitizenFactory
     {
         $issuer = $claims['iss'] ?? null;
         $subject = $claims['sub'] ?? null;
-        if (!\is_string($issuer) || '' === $issuer || !\is_string($subject) || '' === $subject) {
+        if (!is_string($issuer) || '' === $issuer || !is_string($subject) || '' === $subject) {
             throw new \InvalidArgumentException('The ID token has no "iss" or no "sub" claim.');
         }
 
@@ -53,7 +53,7 @@ final readonly class CitizenFactory
 
         return new Citizen(
             $this->pseudonym($issuer, $subject),
-            \is_string($name) && '' !== trim($name) ? trim($name) : null,
+            is_string($name) && '' !== trim($name) ? trim($name) : null,
         );
     }
 

@@ -220,7 +220,7 @@ final class MapEditor extends AbstractController
     {
         $ids = [];
         foreach ($this->layerValues() as $layer) {
-            if (\is_string($layer['dataSet'] ?? null) && '' !== $layer['dataSet']) {
+            if (is_string($layer['dataSet'] ?? null) && '' !== $layer['dataSet']) {
                 $ids[] = $layer['dataSet'];
             }
         }
@@ -239,14 +239,14 @@ final class MapEditor extends AbstractController
         $form = $this->getForm();
         foreach (self::STEP_FIELDS as $step => $fields) {
             foreach ($fields as $field) {
-                if ($form->has($field) && \count($form->get($field)->getErrors(true)) > 0) {
+                if ($form->has($field) && count($form->get($field)->getErrors(true)) > 0) {
                     $steps[$step] = true;
                 }
             }
         }
         // An error of the map, for example "no layer", is above all the steps.
         foreach ($form->get('layers') as $layer) {
-            if (\count($layer->getErrors(true)) > 0) {
+            if (count($layer->getErrors(true)) > 0) {
                 $steps[self::STEP_LAYERS] = true;
             }
         }
@@ -275,7 +275,7 @@ final class MapEditor extends AbstractController
     #[LiveAction]
     public function showStep(#[LiveArg] string $step): void
     {
-        if (!\in_array($step, $this->availableSteps(), true)) {
+        if (!in_array($step, $this->availableSteps(), true)) {
             return;
         }
         if (self::STEP_JSON === $this->step && self::STEP_JSON !== $step && !$this->applyJson()) {
@@ -313,7 +313,7 @@ final class MapEditor extends AbstractController
      */
     public function schema(): array
     {
-        $version = array_find([$this->decodeVersion($this->json), $this->decodeVersion($this->baseConfig), $this->map()?->getConfig()->version ?? null], fn ($candidate): bool => \is_int($candidate) && isset(MapConfigParser::SCHEMAS[$candidate]));
+        $version = array_find([$this->decodeVersion($this->json), $this->decodeVersion($this->baseConfig), $this->map()?->getConfig()->version ?? null], fn ($candidate): bool => is_int($candidate) && isset(MapConfigParser::SCHEMAS[$candidate]));
         $version ??= $this->parser->latestVersion();
 
         return ['version' => $version, 'url' => self::SCHEMA_URL.MapConfigParser::SCHEMAS[$version]];
@@ -362,7 +362,7 @@ final class MapEditor extends AbstractController
                 $this->openLayers = array_values(array_diff($this->openLayers, [(string) $key]));
             }
             // Without data sets, a new map closes the layers and the view again.
-            if (!\in_array($this->step, $this->availableSteps(), true)) {
+            if (!in_array($this->step, $this->availableSteps(), true)) {
                 $this->step = self::STEP_DATA_SETS;
             }
 
@@ -434,9 +434,9 @@ final class MapEditor extends AbstractController
         $this->addEmptyCollectionItem($propertyAccessor, $name);
 
         $collection = preg_match('/\[(\w+)\]$/', $name, $matches) ? $matches[1] : '';
-        $path = substr($name, \strlen($this->formName));
+        $path = substr($name, strlen($this->formName));
         $items = $propertyAccessor->getValue($this->formValues, $path);
-        if (isset(self::NEW_ITEMS[$collection]) && \is_array($items) && [] !== $items) {
+        if (isset(self::NEW_ITEMS[$collection]) && is_array($items) && [] !== $items) {
             $key = (string) array_key_last($items);
             $propertyAccessor->setValue($this->formValues, $path.'['.$key.']', self::NEW_ITEMS[$collection]);
             // A new layer is open, so that the editor can fill it in.
@@ -454,7 +454,7 @@ final class MapEditor extends AbstractController
     #[LiveAction]
     public function toggleLayer(#[LiveArg] string $key): void
     {
-        $this->openLayers = \in_array($key, $this->openLayers, true)
+        $this->openLayers = in_array($key, $this->openLayers, true)
             ? array_values(array_diff($this->openLayers, [$key]))
             : [...$this->openLayers, $key];
     }
@@ -669,7 +669,7 @@ final class MapEditor extends AbstractController
     private function showStepWithError(): void
     {
         $steps = $this->stepsWithErrors();
-        if ([] !== $steps && !\in_array($this->step, $steps, true)) {
+        if ([] !== $steps && !in_array($this->step, $steps, true)) {
             $this->step = $steps[0];
         }
     }
@@ -695,7 +695,7 @@ final class MapEditor extends AbstractController
     {
         $layers = $this->formValues['layers'] ?? [];
 
-        return \is_array($layers) ? array_filter($layers, \is_array(...)) : [];
+        return is_array($layers) ? array_filter($layers, is_array(...)) : [];
     }
 
     /**
@@ -703,12 +703,12 @@ final class MapEditor extends AbstractController
      */
     private function language(): string
     {
-        return FieldSnapshot::language(\is_string($this->formValues['locale'] ?? null) ? $this->formValues['locale'] : null);
+        return FieldSnapshot::language(is_string($this->formValues['locale'] ?? null) ? $this->formValues['locale'] : null);
     }
 
     private function openLayer(string $key): void
     {
-        if (!\in_array($key, $this->openLayers, true)) {
+        if (!in_array($key, $this->openLayers, true)) {
             $this->openLayers[] = $key;
         }
     }

@@ -32,7 +32,7 @@ final class MapConfigParserTest extends TestCase
 
     protected function setUp(): void
     {
-        $validator = new JsonSchemaValidator(\dirname(__DIR__, 3).'/config/schema');
+        $validator = new JsonSchemaValidator(dirname(__DIR__, 3).'/config/schema');
         $this->parser = new MapConfigParser($validator, new Cql2FilterParser($validator), new SvgIconValidator());
     }
 
@@ -41,12 +41,12 @@ final class MapConfigParserTest extends TestCase
         $latest = $this->parser->latestVersion();
 
         $this->assertSame(max(array_keys(MapConfigParser::SCHEMAS)), $latest);
-        $this->assertFileExists(\dirname(__DIR__, 3).'/config/schema/'.MapConfigParser::SCHEMAS[$latest]);
+        $this->assertFileExists(dirname(__DIR__, 3).'/config/schema/'.MapConfigParser::SCHEMAS[$latest]);
     }
 
     public function testParsesTheExampleOfThePlan(): void
     {
-        $config = $this->parser->parse((string) file_get_contents(\dirname(__DIR__, 2).'/Fixtures/map-config/toilets.json'));
+        $config = $this->parser->parse((string) file_get_contents(dirname(__DIR__, 2).'/Fixtures/map-config/toilets.json'));
 
         $this->assertEquals(new MapConfig(
             version: 1,
@@ -287,7 +287,7 @@ final class MapConfigParserTest extends TestCase
 
     public function testParsesTwoLayersWithAFilterForBoth(): void
     {
-        $config = $this->parser->parse((string) file_get_contents(\dirname(__DIR__, 2).'/Fixtures/map-config/toilets-and-parking.json'));
+        $config = $this->parser->parse((string) file_get_contents(dirname(__DIR__, 2).'/Fixtures/map-config/toilets-and-parking.json'));
 
         $this->assertSame(['toilets', 'parking'], array_map(static fn (Layer $layer): string => $layer->id, $config->layers));
         $this->assertSame('name', $config->layers[0]->title->path);

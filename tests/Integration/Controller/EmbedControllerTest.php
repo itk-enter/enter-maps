@@ -99,7 +99,7 @@ final class EmbedControllerTest extends WebTestCase
         $shown = $this->browser->request('GET', '/embed/leaflet/'.$this->store('toilets'));
         $this->assertCount(1, $shown->filter('#map-detail template')->filter('[data-field="route"]'));
 
-        $config = json_decode((string) file_get_contents(\dirname(__DIR__, 2).'/Fixtures/map-config/toilets.json'), true, 512, \JSON_THROW_ON_ERROR);
+        $config = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/Fixtures/map-config/toilets.json'), true, 512, \JSON_THROW_ON_ERROR);
         $config['sidebar']['routeLink'] = false;
         $mapConfiguration = self::getContainer()->get(MapConfigurationFactory::class)->create(json_encode($config, \JSON_THROW_ON_ERROR), [Renderer::Leaflet]);
         $this->entityManager->persist($mapConfiguration);
@@ -146,7 +146,7 @@ final class EmbedControllerTest extends WebTestCase
 
     public function testShowsTheNameOfTheLayerAboveItsConditionsWithoutTheLayerCheckboxes(): void
     {
-        $config = json_decode((string) file_get_contents(\dirname(__DIR__, 2).'/Fixtures/map-config/toilets-and-parking.json'), true, 512, \JSON_THROW_ON_ERROR);
+        $config = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/Fixtures/map-config/toilets-and-parking.json'), true, 512, \JSON_THROW_ON_ERROR);
         $config['sidebar']['categories'] = false;
         $mapConfiguration = self::getContainer()->get(MapConfigurationFactory::class)->create(json_encode($config, \JSON_THROW_ON_ERROR), [Renderer::Leaflet]);
         $this->entityManager->persist($mapConfiguration);
@@ -194,7 +194,7 @@ final class EmbedControllerTest extends WebTestCase
 
     private function store(string $fixture): string
     {
-        $json = (string) file_get_contents(\dirname(__DIR__, 2).'/Fixtures/map-config/'.$fixture.'.json');
+        $json = (string) file_get_contents(dirname(__DIR__, 2).'/Fixtures/map-config/'.$fixture.'.json');
         $mapConfiguration = self::getContainer()->get(MapConfigurationFactory::class)->create($json, [Renderer::Leaflet]);
         $this->entityManager->persist($mapConfiguration);
         $this->entityManager->flush();

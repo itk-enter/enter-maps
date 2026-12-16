@@ -72,7 +72,7 @@ enum FieldKind: string
      */
     public function isFilterable(): bool
     {
-        return \in_array($this, [self::Choice, self::MultiChoice, self::Boolean, self::Number, self::Text], true);
+        return in_array($this, [self::Choice, self::MultiChoice, self::Boolean, self::Number, self::Text], true);
     }
 
     /**
@@ -80,6 +80,6 @@ enum FieldKind: string
      */
     public function isEditable(): bool
     {
-        return !\in_array($this, [self::List, self::Hidden], true);
+        return !in_array($this, [self::List, self::Hidden], true);
     }
 }

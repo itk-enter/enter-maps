@@ -56,7 +56,7 @@ final class DataSetChoicesTest extends KernelTestCase
     public function testCountsOnceForTheCache(): void
     {
         $this->choices->choices();
-        $requests = \count($this->enter->requests);
+        $requests = count($this->enter->requests);
 
         $this->choices->choices();
 

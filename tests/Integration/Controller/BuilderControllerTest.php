@@ -281,6 +281,6 @@ final class BuilderControllerTest extends WebTestCase
 
     private function fixture(string $name): string
     {
-        return \dirname(__DIR__, 2).'/Fixtures/map-config/'.$name.'.json';
+        return dirname(__DIR__, 2).'/Fixtures/map-config/'.$name.'.json';
     }
 }

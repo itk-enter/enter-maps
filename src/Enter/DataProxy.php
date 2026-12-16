@@ -34,7 +34,7 @@ final readonly class DataProxy
         $filter = null === $filter || '' === trim($filter) ? null : $this->filterParser->parse($filter);
         $dataSet = $this->enter->getDataSets()[$dataSetId] ?? null;
         if (!$dataSet instanceof DataSet) {
-            throw new UnknownDataSetException(\sprintf('Enter does not list the data set "%s".', $dataSetId));
+            throw new UnknownDataSetException(sprintf('Enter does not list the data set "%s".', $dataSetId));
         }
 
         return $this->enter->getFeatures($dataSet, $filter);

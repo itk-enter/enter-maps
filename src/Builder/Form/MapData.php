@@ -65,7 +65,7 @@ final class MapData
     public function validateView(ExecutionContextInterface $context): void
     {
         $values = [$this->viewLongitude, $this->viewLatitude, $this->viewZoom];
-        $count = \count(array_filter($values, static fn (float|int|null $value): bool => null !== $value));
+        $count = count(array_filter($values, static fn (float|int|null $value): bool => null !== $value));
         if (0 !== $count && 3 !== $count) {
             $context->buildViolation('builder.form.error.view')->atPath('viewZoom')->addViolation();
         }

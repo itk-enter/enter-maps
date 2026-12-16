@@ -128,7 +128,7 @@ final class BuilderController extends AbstractController
         return $this->render('builder/embed.html.twig', [
             'map' => $map,
             'form' => $form,
-            'code' => $this->embedCode->html($map, \is_int($height) ? $height : EmbedCode::HEIGHT),
+            'code' => $this->embedCode->html($map, is_int($height) ? $height : EmbedCode::HEIGHT),
         ]);
     }
 
@@ -179,6 +179,6 @@ final class BuilderController extends AbstractController
     {
         $title = $map->getConfig()->title ?? null;
 
-        return \is_string($title) ? $title : (string) $map->getId();
+        return is_string($title) ? $title : (string) $map->getId();
     }
 }

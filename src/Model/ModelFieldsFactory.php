@@ -62,23 +62,23 @@ final readonly class ModelFieldsFactory
     {
         $model = $metadata['model'] ?? null;
         $attributes = $metadata['attributes'] ?? null;
-        if (!\is_string($model) || '' === $model || !\is_array($attributes)) {
+        if (!is_string($model) || '' === $model || !is_array($attributes)) {
             throw new \InvalidArgumentException('The metadata has no "model" or no "attributes".');
         }
 
-        $required = \is_array($metadata['required'] ?? null) ? $metadata['required'] : [];
+        $required = is_array($metadata['required'] ?? null) ? $metadata['required'] : [];
         $texts = [$this->translator->getCatalogue($locale), $model];
 
         $fields = [];
         foreach ($attributes as $name => $schema) {
-            if (\is_string($name) && \is_array($schema)) {
-                $this->add($fields, $texts, $name, $schema, \in_array($name, $required, true), true);
+            if (is_string($name) && is_array($schema)) {
+                $this->add($fields, $texts, $name, $schema, in_array($name, $required, true), true);
             }
         }
 
         $version = $metadata['modelVersion'] ?? null;
 
-        return new ModelFields($model, \is_string($version) ? $version : '', $fields);
+        return new ModelFields($model, is_string($version) ? $version : '', $fields);
     }
 
     /**
@@ -94,7 +94,7 @@ final readonly class ModelFieldsFactory
 
         if (!$kind instanceof FieldKind) {
             foreach ($schema['properties'] as $name => $property) {
-                if (\is_string($name) && \is_array($property)) {
+                if (is_string($name) && is_array($property)) {
                     $this->add($fields, $texts, $path.'.'.$name, $property, false, false);
                 }
             }
@@ -110,7 +110,7 @@ final readonly class ModelFieldsFactory
 
         $options = [];
         foreach ($codes as $code) {
-            if (\is_scalar($code)) {
+            if (is_scalar($code)) {
                 $options[(string) $code] = $this->text($texts, $path, 'values.'.$code) ?? (string) $code;
             }
         }
@@ -121,7 +121,7 @@ final readonly class ModelFieldsFactory
             label: $this->text($texts, $path, 'label') ?? self::humanize($path),
             options: $options,
             required: $required,
-            description: \is_string($schema['description'] ?? null) ? $schema['description'] : null,
+            description: is_string($schema['description'] ?? null) ? $schema['description'] : null,
             unit: $this->text($texts, $path, 'unit'),
             integer: 'integer' === ($schema['type'] ?? null),
             minimum: $this->number($schema['minimum'] ?? null),
@@ -140,12 +140,12 @@ final readonly class ModelFieldsFactory
      */
     private function kind(string $path, array $schema, bool $topLevel): ?FieldKind
     {
-        $ngsiType = \is_array($schema['x-ngsi'] ?? null) ? ($schema['x-ngsi']['type'] ?? null) : null;
+        $ngsiType = is_array($schema['x-ngsi'] ?? null) ? ($schema['x-ngsi']['type'] ?? null) : null;
         $type = $schema['type'] ?? null;
         $format = $schema['format'] ?? null;
-        $items = \is_array($schema['items'] ?? null) ? $schema['items'] : [];
+        $items = is_array($schema['items'] ?? null) ? $schema['items'] : [];
 
-        if (($topLevel && \in_array($path, self::SYSTEM_ATTRIBUTES, true))
+        if (($topLevel && in_array($path, self::SYSTEM_ATTRIBUTES, true))
             || 'enter' === ($schema['origin'] ?? null)
             || 'Relationship' === $ngsiType) {
             return FieldKind::Hidden;
@@ -156,15 +156,15 @@ final readonly class ModelFieldsFactory
         }
 
         return match (true) {
-            'object' === $type && \is_array($schema['properties'] ?? null) && [] !== $schema['properties'] => null,
+            'object' === $type && is_array($schema['properties'] ?? null) && [] !== $schema['properties'] => null,
             'boolean' === $type => FieldKind::Boolean,
             'number' === $type, 'integer' === $type => FieldKind::Number,
-            'string' === $type && \is_array($schema['enum'] ?? null) => FieldKind::Choice,
-            'string' === $type && \in_array($format, ['date', 'date-time'], true) => FieldKind::Date,
+            'string' === $type && is_array($schema['enum'] ?? null) => FieldKind::Choice,
+            'string' === $type && in_array($format, ['date', 'date-time'], true) => FieldKind::Date,
             'string' === $type && 'uri' === $format => FieldKind::Link,
             'string' === $type => FieldKind::Text,
-            'array' === $type && \is_array($items['enum'] ?? null) => FieldKind::MultiChoice,
-            'array' === $type && \in_array($items['type'] ?? null, ['string', 'number', 'integer'], true) => FieldKind::List,
+            'array' === $type && is_array($items['enum'] ?? null) => FieldKind::MultiChoice,
+            'array' === $type && in_array($items['type'] ?? null, ['string', 'number', 'integer'], true) => FieldKind::List,
             default => FieldKind::Hidden,
         };
     }
@@ -206,6 +206,6 @@ final readonly class ModelFieldsFactory
      */
     private function number(mixed $value): ?float
     {
-        return \is_int($value) || \is_float($value) ? (float) $value : null;
+        return is_int($value) || is_float($value) ? (float) $value : null;
     }
 }
