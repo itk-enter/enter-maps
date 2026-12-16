@@ -12,13 +12,9 @@ $finder->ignoreVCSIgnored(true);
 
 $config = new PhpCsFixer\Config();
 $config->setFinder($finder);
-// The rule "native_function_invocation" is risky, because it can change which function a name gives in a namespace.
-$config->setRiskyAllowed(true);
 
 $config->setRules([
   '@Symfony' => true,
-  // Global functions have no leading backslash, also the functions that PHP optimizes. One form for all.
-  'native_function_invocation' => ['include' => [], 'strict' => true],
 ]);
 
 return $config;
