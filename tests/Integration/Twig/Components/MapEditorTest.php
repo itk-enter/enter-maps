@@ -693,6 +693,59 @@ final class MapEditorTest extends WebTestCase
         $this->assertSame(['path' => 'dataProvider', 'label' => 'Dataudbyder'], $layer['detail'][9]);
     }
 
+    public function testTakesTheTypeTheOperatorsAndTheCodesOfAConditionFromTheModel(): void
+    {
+        $component = $this->componentWithBenchesOfAModel()->call('addCollectionItem', ['name' => 'map[layers][0][conditions]']);
+        $values = static fn (Crawler $options): array => $options->each(static fn (Crawler $option): ?string => $option->attr('value'));
+
+        $crawler = $component->set('map.layers.0.conditions.0.path', 'material')->render()->crawler();
+
+        // The path offers only the fields that a filter can use: no date and no link.
+        $paths = $values($crawler->filter('#map_layers_0_conditions_0_path option'));
+        $this->assertContains('material', $paths);
+        $this->assertNotContains('checkDate', $paths);
+        $this->assertNotContains('image', $paths);
+        $this->assertSame(['=', '<>', 'in', 'isNull'], $values($crawler->filter('#map_layers_0_conditions_0_operator option')));
+        $this->assertCount(0, $crawler->filter('#map_layers_0_conditions_0_type'));
+        $this->assertSame('select', $crawler->filter('#map_layers_0_conditions_0_value')->nodeName());
+        $this->assertSame('Træ', $crawler->filter('#map_layers_0_conditions_0_value option[value="wood"]')->text());
+
+        // "in" gives a check box for each code.
+        $crawler = $component->set('map.layers.0.conditions.0.operator', 'in')->render()->crawler();
+        $boxes = $crawler->filter('input[type="checkbox"][name="map[layers][0][conditions][0][values][]"]');
+        $this->assertSame(['wood', 'metal', 'steel', 'concrete', 'stone', 'granite', 'plastic'], $values($boxes));
+        $this->assertStringContainsString('Træ', $boxes->eq(0)->ancestors()->filter('label')->text());
+
+        // A yes-no field has only "=" and "isNull", and the choice of yes or no.
+        $crawler = $component->set('map.layers.0.conditions.0.path', 'backrest')->render()->crawler();
+        $this->assertSame(['=', 'isNull'], $values($crawler->filter('#map_layers_0_conditions_0_operator option')));
+        $this->assertSame('=', $crawler->filter('#map_layers_0_conditions_0_operator option[selected]')->attr('value'), 'The operator "in" does not fit.');
+        $this->assertCount(1, $crawler->filter('#map_layers_0_conditions_0_flag'));
+
+        // A number gets a number field with the limits of the model.
+        $crawler = $component->set('map.layers.0.conditions.0.path', 'direction')->render()->crawler();
+        $direction = $crawler->filter('#map_layers_0_conditions_0_value');
+        $this->assertSame(['number', '0', '360', 'any'], [$direction->attr('type'), $direction->attr('min'), $direction->attr('max'), $direction->attr('step')]);
+        $seats = $component->set('map.layers.0.conditions.0.path', 'seats')->render()->crawler()->filter('#map_layers_0_conditions_0_value');
+        $this->assertSame(['1', null, '1'], [$seats->attr('min'), $seats->attr('max'), $seats->attr('step')]);
+    }
+
+    public function testSavesTheCheckedCodesAsAFilter(): void
+    {
+        $component = $this->componentWithBenchesOfAModel()->call('addCollectionItem', ['name' => 'map[layers][0][conditions]']);
+
+        $component
+            ->set('map.layers.0.conditions.0.path', 'material')
+            ->set('map.layers.0.conditions.0.operator', 'in')
+            ->set('map.layers.0.conditions.0.values', ['wood', 'metal'])
+            ->call('save');
+
+        $maps = self::getContainer()->get(MapConfigurationRepository::class)->findAll();
+        $this->assertCount(1, $maps);
+        $layer = json_decode((string) json_encode($maps[0]->getConfig()), true)['layers'][0];
+        $this->assertSame(['op' => 'in', 'args' => [['property' => 'material'], ['wood', 'metal']]], $layer['filter']);
+    }
+
     public function testTellsThatTheListOfDataSetsIsNotAvailable(): void
     {
         $this->enter->down = true;
