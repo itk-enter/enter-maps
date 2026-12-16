@@ -94,6 +94,23 @@
     {%- endif -%}
 {%- endblock path_widget -%}
 
+{# The value of a condition. With the variable "codes" (code to text) from #}
+{# MapEditor::conditionRules(), a select of the codes of a field of the data #}
+{# model. Without it, a text field, or a number field with the variable "type". #}
+{%- block condition_value_widget -%}
+    {%- if codes|default([]) is empty -%}
+        {{- block('form_widget_simple') -}}
+    {%- else -%}
+        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' min-h-10 w-full min-w-0 rounded border border-line bg-surface px-2 text-ink aria-invalid:border-danger')|trim}) -%}
+        <select {{ block('widget_attributes') }}>
+            <option value="">{{ 'builder.form.value_select'|trans }}</option>
+            {%- for code, text in codes -%}
+                <option value="{{ code }}"{% if code == value %} selected{% endif %}>{{ text }}</option>
+            {%- endfor -%}
+        </select>
+    {%- endif -%}
+{%- endblock condition_value_widget -%}
+
 {%- block textarea_widget -%}
     {%- set attr = attr|merge({class: (attr.class|default('') ~ ' min-h-20 rounded border border-line bg-surface px-2 py-1.5 text-ink aria-invalid:border-danger')|trim}) -%}
     {{- parent() -}}
