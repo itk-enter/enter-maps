@@ -447,10 +447,10 @@ final class MapEditor extends AbstractController
         $language = $this->language();
         foreach ($this->layerValues() as $key => $layer) {
             $layer = $this->snapshot->applyToFormValues($layer, $language);
-            if (is_array($layer['conditions'] ?? null)) {
-                $fields = $this->snapshot->fieldsOf(is_string($layer['dataSet'] ?? null) ? $layer['dataSet'] : null, $language);
+            if (\is_array($layer['conditions'] ?? null)) {
+                $fields = $this->snapshot->fieldsOf(\is_string($layer['dataSet'] ?? null) ? $layer['dataSet'] : null, $language);
                 foreach ($layer['conditions'] as $index => $condition) {
-                    if (is_array($condition)) {
+                    if (\is_array($condition)) {
                         $layer['conditions'][$index] = ModelConditions::applyToFormValues($condition, $fields);
                     }
                 }

@@ -81,17 +81,17 @@ final readonly class ModelConditions
      */
     public static function applyToFormValues(array $condition, ?ModelFields $fields): array
     {
-        if (is_array($condition['values'] ?? null)) {
+        if (\is_array($condition['values'] ?? null)) {
             $condition['values'] = self::lines($condition['values']);
         }
 
-        $field = self::field($fields, is_string($condition['path'] ?? null) ? $condition['path'] : null);
+        $field = self::field($fields, \is_string($condition['path'] ?? null) ? $condition['path'] : null);
         if (!$field instanceof FieldDefinition) {
             return $condition;
         }
 
         $condition['type'] = self::type($field);
-        if (!in_array($condition['operator'] ?? null, self::operators($field), true)) {
+        if (!\in_array($condition['operator'] ?? null, self::operators($field), true)) {
             $condition['operator'] = '=';
         }
 
@@ -105,6 +105,6 @@ final readonly class ModelConditions
      */
     public static function lines(array $values): string
     {
-        return implode("\n", array_filter($values, static fn (mixed $value): bool => is_string($value) && '' !== $value));
+        return implode("\n", array_filter($values, static fn (mixed $value): bool => \is_string($value) && '' !== $value));
     }
 }
