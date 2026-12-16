@@ -3,11 +3,17 @@
 # an entry are the keys of a layer in the map configuration (see
 # config/schema/map-config.v1.json), without id, dataSet and label.
 #
+# An entry gives the fields and their order. A field of the data model of
+# Enter gets its label, format and texts of the codes from the model, and
+# translations/models.*.yaml. A field that is not in the model needs its own
+# label and format here.
+#
 # "_default" applies to a data set without a type, or with a type that is
 # not in the list. If an entry has no path for the title, the form uses the
 # property "name", or else the first property of the data set.
 #
-# LayerDefaultsConfigTest validates each entry against the schema.
+# LayerDefaultsConfigTest validates each entry against the schema, and makes
+# sure that each field outside the model has a label.
 parameters:
     app.layer_defaults:
         _default:
@@ -25,10 +31,9 @@ parameters:
                     fallback: Adresse ikke registreret
             detail:
                 - path: description
-                  label: Beskrivelse
                 - path: openingHours
-                  label: Åbningstider
-                  format: list
+        # The ParkingSpot model has no number of spots and no parking time, so
+        # these fields have their own labels.
         ParkingSpot:
             colour: '#1f6fb2'
             icon:
@@ -60,40 +65,16 @@ parameters:
                     fallback: Bænk
                 subtitle:
                     path: armrest
-                    label: Armlæn
-                    format: boolean
             detail:
                 - path: description
-                  label: Beskrivelse
                 - path: address.streetAddress
-                  label: Adresse
                 - path: seats
-                  label: Antal pladser
-                  format: number
                 - path: material
-                  label: Materiale
-                  values:
-                      wood: Træ
-                      metal: Metal
-                      steel: Stål
-                      concrete: Beton
-                      stone: Sten
-                      granite: Granit
-                      plastic: Plast
                 - path: backrest
-                  label: Ryglæn
-                  format: boolean
                 - path: armrest
-                  label: Armlæn
-                  format: boolean
                 - path: covered
-                  label: Overdækket
-                  format: boolean
                 - path: wasteBasket
-                  label: Skraldespand
-                  format: boolean
                 - path: inscription
-                  label: Indskrift
+                # Enter sets the provider, so it is not a field of the model.
                 - path: dataProvider
                   label: Dataudbyder
-                  format: text
