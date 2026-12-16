@@ -602,7 +602,7 @@ final class MapEditorTest extends WebTestCase
         $component->set('map.title', 'Bænke')->call('addCollectionItem', ['name' => 'map[layers]']);
         $crawler = $component->call('toggleDataSet', ['id' => 'benches'])->render()->crawler();
 
-        $this->assertSame(['Lag 1: Bænke'], $crawler->filter('h3')->each(static fn (Crawler $heading): string => $heading->text()));
+        $this->assertSame(['Lag 1: Bænke'], $crawler->filter('h3 button')->each(static fn (Crawler $heading): string => $heading->text()));
         $this->assertSame('benches', $crawler->filter('#map_layers_0_dataSet option[selected]')->attr('value'));
         $this->assertSame(['benches'], $crawler->filter('#step-datasets input:checked')->each(static fn (Crawler $input): ?string => $input->attr('value')));
         // With a title and a data set, all steps are open.
@@ -611,7 +611,7 @@ final class MapEditorTest extends WebTestCase
 
         $crawler = $component->call('toggleDataSet', ['id' => 'merged-public-toilets'])->render()->crawler();
 
-        $this->assertSame(['Lag 1: Bænke', 'Lag 2: Toiletter'], $crawler->filter('h3')->each(static fn (Crawler $heading): string => $heading->text()));
+        $this->assertSame(['Lag 1: Bænke', 'Lag 2: Toiletter'], $crawler->filter('h3 button')->each(static fn (Crawler $heading): string => $heading->text()));
         // The data sets get the defaults of their type, from map_layer_defaults.yaml.
         $this->assertSame('#3661d8', $crawler->filter('#map_layers_0_colour')->attr('value'));
         $this->assertSame('#6b3fa0', $crawler->filter('#map_layers_1_colour')->attr('value'));
@@ -621,7 +621,7 @@ final class MapEditorTest extends WebTestCase
 
         $crawler = $component->call('toggleDataSet', ['id' => 'benches'])->render()->crawler();
 
-        $this->assertSame(['Lag 1: Toiletter'], $crawler->filter('h3')->each(static fn (Crawler $heading): string => $heading->text()));
+        $this->assertSame(['Lag 1: Toiletter'], $crawler->filter('h3 button')->each(static fn (Crawler $heading): string => $heading->text()));
         $this->assertSame(['merged-public-toilets'], $crawler->filter('#step-datasets input:checked')->each(static fn (Crawler $input): ?string => $input->attr('value')));
 
         // Without data sets, the layer step closes, and the form shows the data set step.
@@ -691,6 +691,82 @@ final class MapEditorTest extends WebTestCase
         $this->assertSame(['path' => 'material', 'label' => 'Materiale', 'values' => ['wood' => 'Træ', 'metal' => 'Metal', 'steel' => 'Stål', 'concrete' => 'Beton', 'stone' => 'Sten', 'granite' => 'Granit', 'plastic' => 'Plast']], $layer['detail'][3]);
         $this->assertSame(['path' => 'seats', 'label' => 'Siddepladser', 'format' => 'number'], $layer['detail'][2]);
         $this->assertSame(['path' => 'dataProvider', 'label' => 'Dataudbyder'], $layer['detail'][9]);
+    }
+
+    public function testMakesAnOpenFilterOfTheMapFromTheModel(): void
+    {
+        $component = $this->componentWithBenchesOfAModel()->call('addCollectionItem', ['name' => 'map[filters]']);
+        $values = static fn (Crawler $nodes): array => $nodes->each(static fn (Crawler $node): ?string => $node->attr('value'));
+
+        $crawler = $component->set('map.filters.0.path', 'material')->render()->crawler();
+
+        // The field offers only the fields with codes and the yes-no fields.
+        $paths = $values($crawler->filter('#map_filters_0_path option'));
+        $this->assertContains('material', $paths);
+        $this->assertContains('backrest', $paths);
+        $this->assertNotContains('seats', $paths);
+        $this->assertNotContains('name', $paths);
+        $this->assertSame('Materiale', $crawler->filter('#map_filters_0_label')->attr('value'));
+        $this->assertSame(['multiselect', 'select'], $values($crawler->filter('#map_filters_0_type option')));
+        // All the codes and all the layers with the field are selected.
+        $codes = $crawler->filter('input[name="map[filters][0][codes][]"]');
+        $this->assertSame(['wood', 'metal', 'steel', 'concrete', 'stone', 'granite', 'plastic'], $values($codes));
+        $this->assertCount(7, $codes->filter('[checked]'));
+        $this->assertSame(['0'], $values($crawler->filter('input[name="map[filters][0][layers][]"][checked]')));
+
+        $component
+            ->set('map.filters.0.type', 'select')
+            ->set('map.filters.0.codes', ['wood', 'metal'])
+            ->call('save');
+
+        $config = $this->savedConfig();
+        $this->assertSame([[
+            'type' => 'select',
+            'label' => 'Materiale',
+            'values' => ['wood' => 'Træ', 'metal' => 'Metal'],
+            'appliesTo' => [['layer' => 'baenke-fra-osm', 'path' => 'material']],
+        ]], $config['filters']);
+    }
+
+    public function testMakesAToggleFromAYesNoField(): void
+    {
+        $component = $this->componentWithBenchesOfAModel()->call('addCollectionItem', ['name' => 'map[filters]']);
+
+        $crawler = $component->set('map.filters.0.path', 'backrest')->render()->crawler();
+
+        $this->assertCount(0, $crawler->filter('#map_filters_0_type'));
+        $this->assertCount(0, $crawler->filter('input[name="map[filters][0][codes][]"]'));
+
+        $component->set('map.filters.0.label', 'Med ryglæn')->call('save');
+
+        $this->assertSame([[
+            'type' => 'toggle',
+            'label' => 'Med ryglæn',
+            'values' => ['true' => 'Med ryglæn'],
+            'appliesTo' => [['layer' => 'baenke-fra-osm', 'path' => 'backrest', 'codes' => ['true' => true]]],
+        ]], $this->savedConfig()['filters']);
+    }
+
+    public function testNeedsAFieldForAnOpenFilter(): void
+    {
+        $component = $this->componentWithBenchesOfAModel()->call('addCollectionItem', ['name' => 'map[filters]']);
+
+        try {
+            $component->call('save');
+            $this->fail('The form is not valid.');
+        } catch (UnprocessableEntityHttpException $exception) {
+            $this->assertStringContainsString('map.filters.0.path: Udfyld feltet.', $exception->getMessage());
+            $this->assertStringContainsString('map.filters.0.codes: Vælg et felt med koder eller ja og nej.', $exception->getMessage());
+            $this->assertStringContainsString('map.filters.0.layers: Vælg mindst ét lag, som har feltet.', $exception->getMessage());
+        }
+    }
+
+    public function testShowsNoOpenFiltersWithoutAModel(): void
+    {
+        $crawler = $this->newMapComponent()->render()->crawler();
+
+        $this->assertStringContainsString('Lagenes datasæt har ingen felter med koder', $crawler->filter('#step-layers')->text());
+        $this->assertCount(0, $crawler->filter('button[data-live-name-param="map[filters]"]'));
     }
 
     public function testTellsThatTheListOfDataSetsIsNotAvailable(): void
@@ -791,6 +867,19 @@ final class MapEditorTest extends WebTestCase
             ->set('map.title', 'Bænke')
             ->call('addCollectionItem', ['name' => 'map[layers]'])
             ->call('toggleDataSet', ['id' => 'osm-bench']);
+    }
+
+    /**
+     * @return array<string, mixed> the config of the one stored map
+     */
+    private function savedConfig(): array
+    {
+        $maps = self::getContainer()->get(MapConfigurationRepository::class)->findAll();
+        $this->assertCount(1, $maps);
+        /** @var array<string, mixed> $config */
+        $config = json_decode((string) json_encode($maps[0]->getConfig()), true);
+
+        return $config;
     }
 
     private function componentWithFakeEnter(): TestLiveComponent

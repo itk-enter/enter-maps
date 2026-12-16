@@ -249,6 +249,73 @@
                     {% endfor %}
                     <div>{{ form_widget(form.layers.vars.button_add) }}</div>
                     {% do form.layers.setRendered %}
+
+                    {# The open filters of the map. A filter reads a field with codes or a yes-no #}
+                    {# field of the models of the layers. See App\Builder\ModelFilters. #}
+                    {# Without layers, there is nothing to filter. #}
+                    {{ form_widget(form.rawFilters) }}
+                    {% if form.layers|length > 0 %}
+                    <div class="{{ box }}">
+                        <twig:Heading level="3" size="md">{{ 'builder.form.map_filters'|trans }}</twig:Heading>
+                        <p class="m-0 text-sm text-text-muted">{{ 'builder.form.map_filters_help'|trans }}</p>
+                        {% set filterChoices = this.filterChoices %}
+                        {% if form.rawFilters.vars.value %}
+                            <p class="m-0">{{ 'builder.form.map_filters_raw'|trans }}</p>
+                            <pre class="m-0 overflow-x-auto rounded bg-surface-2 p-3 text-sm whitespace-pre-wrap"><code>{{ form.rawFilters.vars.value }}</code></pre>
+                        {% else %}
+                            {% for filter in form.filters %}
+                                {% set target = this.filterTarget(filter.path.vars.value) %}
+                                <fieldset class="{{ card }}">
+                                    <legend class="sr-only">{{ 'builder.form.map_filter_heading'|trans({'%number%': loop.index}) }}</legend>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span aria-hidden="true" class="font-semibold">{{ 'builder.form.map_filter_heading'|trans({'%number%': loop.index}) }}</span>
+                                        {{ form_widget(filter.vars.button_delete, {attr: {'aria-label': 'builder.form.map_filter_delete_label'|trans({'%number%': loop.index})}}) }}
+                                    </div>
+                                    <div class="{{ grid }}">
+                                        {{ form_row(filter.path, {choices: filterChoices}) }}
+                                        {{ form_row(filter.label) }}
+                                        {# Only a field with one code for each place can have the choice of one code. #}
+                                        {% if target and target.field.kind.value == 'choice' %}
+                                            {{ form_row(filter.type, {choices: filter.type.vars.choices|filter(choice => choice.value != 'toggle')}) }}
+                                        {% else %}
+                                            {% do filter.type.setRendered %}
+                                        {% endif %}
+                                    </div>
+                                    {% if target %}
+                                        {% if target.field.kind.value != 'boolean' %}
+                                            <twig:Form:Fieldset legend="{{ 'builder.form.map_filter_codes'|trans }}">
+                                                {% set checked = filter.codes.vars.value|split('\n') %}
+                                                {% for code, text in target.field.options %}
+                                                    <twig:Form:Checkbox value="{{ code }}" :checked="code in checked" name="{{ filter.codes.vars.full_name }}[]">{{ text }}</twig:Form:Checkbox>
+                                                {% endfor %}
+                                            </twig:Form:Fieldset>
+                                        {% endif %}
+                                        <twig:Form:Fieldset legend="{{ 'builder.form.map_filter_layers'|trans }}">
+                                            {% set checked = filter.layers.vars.value|split('\n') %}
+                                            {% for key, label in target.layers %}
+                                                <twig:Form:Checkbox value="{{ key }}" :checked="key in checked" name="{{ filter.layers.vars.full_name }}[]">{{ label }}</twig:Form:Checkbox>
+                                            {% endfor %}
+                                        </twig:Form:Fieldset>
+                                    {% endif %}
+                                    {{ form_errors(filter.codes) }}
+                                    {{ form_errors(filter.layers) }}
+                                    {% do filter.codes.setRendered %}
+                                    {% do filter.layers.setRendered %}
+                                    {{ form_widget(filter.values) }}
+                                    {{ form_widget(filter.dataValues) }}
+                                </fieldset>
+                            {% else %}
+                                {% if filterChoices is empty %}
+                                    <p class="m-0">{{ 'builder.form.map_filters_none'|trans }}</p>
+                                {% endif %}
+                            {% endfor %}
+                            {% if filterChoices is not empty %}
+                                <div>{{ form_widget(form.filters.vars.button_add) }}</div>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% do form.filters.setRendered %}
                 </section>
 
                 {# The map from the form, without a save. The frame shows the stored map #}

@@ -10,8 +10,8 @@ use Symfony\Component\String\Slugger\SluggerInterface;
  * Makes the data of the map form from a config, and a config from the data.
  *
  * The form edits only a part of the config. The mapper keeps the other parts:
- * the keys of the map that the form does not know, for example "filters" and
- * "report", and the extra keys of each layer and field. A save thus does not
+ * the keys of the map that the form does not know, for example "report", and
+ * the extra keys of each layer and field. A save thus does not
  * remove a part that a later version of the form can edit. The mapper reads
  * and writes these parts as objects, so that "{}" stays an object.
  *
@@ -29,10 +29,16 @@ use Symfony\Component\String\Slugger\SluggerInterface;
  * gives $combine "and" and two conditions: "isAccessibleForFree", "=", type
  * "boolean", flag true; and "wheelchairAccessible", "in", type "text",
  * values "yes\nlimited".
+ *
+ * An open filter of the map refers to layers by their ids. In the form, a
+ * new layer has no id yet, so a filter refers to the key of the layer in the
+ * form. The mapper changes the ids into keys and back. The form shows an open
+ * filter only if it reads the same field with the same values in each layer.
+ * If the form cannot show one of the open filters, all of them stay as JSON.
  */
 final readonly class MapFormMapper
 {
-    private const array MAP_KEYS = ['version', 'title', 'description', 'locale', 'view', 'zoomGate', 'loadingSpinner', 'sidebar', 'layers'];
+    private const array MAP_KEYS = ['version', 'title', 'description', 'locale', 'view', 'zoomGate', 'loadingSpinner', 'sidebar', 'layers', 'filters'];
 
     private const array LAYER_KEYS = ['id', 'dataSet', 'label', 'colour', 'icon', 'filter', 'openFilters', 'row', 'detail'];
 
@@ -80,6 +86,20 @@ final readonly class MapFormMapper
 
         $data->layers = array_map(fn (mixed $layer): LayerData => $this->layerToData($this->object($layer)), $this->list($config->layers ?? null));
 
+        $keys = [];
+        foreach ($data->layers as $key => $layer) {
+            if (null !== $layer->id) {
+                $keys[$layer->id] = (string) $key;
+            }
+        }
+        $filters = $this->list($config->filters ?? null);
+        $filterData = array_map(fn (mixed $filter): ?FilterData => $this->mapFilterToData($this->object($filter), $keys), $filters);
+        if (\in_array(null, $filterData, true)) {
+            $data->rawFilters = json_encode($filters, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR);
+        } else {
+            $data->filters = $filterData;
+        }
+
         return $data;
     }
 
@@ -118,10 +138,17 @@ final readonly class MapFormMapper
 
         $ids = [];
         $config['layers'] = [];
-        foreach ($data->layers as $layer) {
+        foreach ($data->layers as $key => $layer) {
             $layer->id = $this->layerId($layer, $ids);
-            $ids[] = $layer->id;
+            $ids[(string) $key] = $layer->id;
             $config['layers'][] = $this->layerToConfig($layer);
+        }
+
+        $filters = null !== $data->rawFilters
+            ? $this->list(json_decode($data->rawFilters, false))
+            : array_map(fn (FilterData $filter): array => $this->mapFilterToConfig($filter, $ids), $data->filters);
+        if ([] !== $filters) {
+            $config['filters'] = $filters;
         }
 
         // The keys of the map that the form does not edit, for example "filters" and "report".
@@ -381,6 +408,73 @@ final readonly class MapFormMapper
         return ['op' => $condition->operator, 'args' => [$property, $value]];
     }
 
+    /**
+     * @param array<string, string> $keys the key of each layer in the form, with the id of the layer as key
+     *
+     * @return FilterData|null null if the form cannot show the open filter
+     */
+    private function mapFilterToData(\stdClass $filter, array $keys): ?FilterData
+    {
+        $type = $this->string($filter->type ?? null);
+        $values = $filter->values ?? null;
+        $targets = array_map($this->object(...), $this->list($filter->appliesTo ?? null));
+        if (!\in_array($type, FilterData::TYPES, true) || !$values instanceof \stdClass || [] === $targets) {
+            return null;
+        }
+
+        $path = $this->string($targets[0]->path ?? null);
+        if (null === $path) {
+            return null;
+        }
+        $dataValues = $this->json($this->object($targets[0]->codes ?? null));
+        $layers = [];
+        foreach ($targets as $target) {
+            $layer = $this->string($target->layer ?? null);
+            if (null === $layer || !isset($keys[$layer]) || $path !== $this->string($target->path ?? null) || $dataValues !== $this->json($this->object($target->codes ?? null))) {
+                return null;
+            }
+            $layers[] = $keys[$layer];
+        }
+
+        $data = new FilterData();
+        $data->type = $type;
+        $data->label = $this->string($filter->label ?? null);
+        $data->path = $path;
+        $data->codes = implode("\n", array_keys(get_object_vars($values)));
+        $data->layers = implode("\n", $layers);
+        $data->values = $this->json($values);
+        $data->dataValues = $dataValues;
+
+        return $data;
+    }
+
+    /**
+     * @param array<int|string, string> $ids the id of each layer, with the key of the layer in the form as key
+     *
+     * @return array<string, mixed>
+     */
+    private function mapFilterToConfig(FilterData $data, array $ids): array
+    {
+        $codes = $this->decode($data->dataValues);
+        $appliesTo = [];
+        foreach ($data->layerKeys() as $key) {
+            if (isset($ids[$key])) {
+                $target = ['layer' => $ids[$key], 'path' => (string) $data->path];
+                if ([] !== get_object_vars($codes)) {
+                    $target['codes'] = $codes;
+                }
+                $appliesTo[] = $target;
+            }
+        }
+
+        return [
+            'type' => $data->type,
+            'label' => trim((string) $data->label),
+            'values' => $this->decode($data->values),
+            'appliesTo' => $appliesTo,
+        ];
+    }
+
     private function type(mixed $value): ?string
     {
         return match (true) {
@@ -415,7 +509,7 @@ final readonly class MapFormMapper
      * Gives the id of a layer. A new layer gets an id from its label, which is
      * unique on the map. A layer that has an id keeps it.
      *
-     * @param list<string> $taken the ids of the layers before this one
+     * @param array<int|string, string> $taken the ids of the layers before this one
      */
     private function layerId(LayerData $layer, array $taken): string
     {

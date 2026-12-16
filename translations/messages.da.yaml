@@ -232,6 +232,23 @@ builder:
     filter: Fast filter
     filter_help: Kortet viser kun de steder, som passer. Uden betingelser viser kortet hele datasættet.
     filter_raw: Filteret har grupper, så formularen kan ikke redigere det. Det bliver gemt uændret.
+    map_filters: Filtre på kortet
+    map_filters_help: Brugeren af kortet kan ændre et filter på kortet. Et filter læser et felt med koder eller ja og nej i lagenes datamodel.
+    map_filters_none: Lagenes datasæt har ingen felter med koder eller ja og nej. Du kan skrive filtre i JSON-trinnet.
+    map_filters_raw: Et af filtrene læser forskellige felter i lagene, så formularen kan ikke redigere filtrene. De bliver gemt uændret.
+    map_filter_heading: Filter %number%
+    map_filter_add: Tilføj et filter til kortet
+    map_filter_delete: Fjern filteret
+    map_filter_delete_label: Fjern filteret (filter %number%)
+    map_filter_path: Felt
+    map_filter_label: Overskrift
+    map_filter_label_help: Uden en overskrift får filteret feltets navn.
+    map_filter_type: Valg
+    map_filter_type_multiselect: Vælg en eller flere værdier
+    map_filter_type_select: Vælg én værdi
+    map_filter_type_toggle: Slå til og fra
+    map_filter_codes: Værdier i filteret
+    map_filter_layers: Lag, som filteret ændrer
     combine: Betingelserne
     combine_and: Alle betingelser skal passe
     combine_or: Mindst én betingelse skal passe
