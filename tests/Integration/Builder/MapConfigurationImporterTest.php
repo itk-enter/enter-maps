@@ -25,7 +25,7 @@ final class MapConfigurationImporterTest extends KernelTestCase
 
     public function testStoresTheConfigurationAsANewMap(): void
     {
-        $map = $this->importer->import((string) file_get_contents(\dirname(__DIR__, 2).'/Fixtures/map-config/toilets.json'));
+        $map = $this->importer->import((string) file_get_contents(dirname(__DIR__, 2).'/Fixtures/map-config/toilets.json'));
 
         $stored = self::getContainer()->get(MapConfigurationRepository::class)->find((string) $map->getId());
         $this->assertNotNull($stored);

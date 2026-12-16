@@ -30,7 +30,7 @@ final readonly class CitizenUserProvider implements UserProviderInterface
     public function refreshUser(UserInterface $user): Citizen
     {
         if (!$user instanceof Citizen) {
-            throw new UnsupportedUserException(\sprintf('The provider of citizens does not support "%s".', $user::class));
+            throw new UnsupportedUserException(sprintf('The provider of citizens does not support "%s".', $user::class));
         }
 
         return $user;

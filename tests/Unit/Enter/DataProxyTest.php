@@ -29,7 +29,7 @@ final class DataProxyTest extends TestCase
 
         $this->proxy = new DataProxy(
             new EnterClient($this->enter->client()),
-            new Cql2FilterParser(new JsonSchemaValidator(\dirname(__DIR__, 3).'/config/schema')),
+            new Cql2FilterParser(new JsonSchemaValidator(dirname(__DIR__, 3).'/config/schema')),
         );
     }
 

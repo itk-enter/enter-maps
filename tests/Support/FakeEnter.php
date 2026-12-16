@@ -113,7 +113,7 @@ final class FakeEnter
         }
 
         // The metadata of the models, from copies of the files on staging.
-        if (\is_string($path) && 1 === preg_match('#^/models/v1/([A-Za-z]+)\.json$#', $path, $model)) {
+        if (is_string($path) && 1 === preg_match('#^/models/v1/([A-Za-z]+)\.json$#', $path, $model)) {
             if (isset($this->models[$model[1]])) {
                 return new MockResponse(json_encode($this->models[$model[1]], \JSON_THROW_ON_ERROR));
             }
@@ -125,24 +125,24 @@ final class FakeEnter
         if ('/ngsi-ld/v1/entities' === $path) {
             parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);
             $dataSetId = preg_match('/^sourceId=="([^"]+)"/', (string) ($query['q'] ?? ''), $matches) ? $matches[1] : '';
-            if (\in_array($dataSetId, $this->failingDataSets, true)) {
+            if (in_array($dataSetId, $this->failingDataSets, true)) {
                 return new MockResponse('', ['http_code' => 500]);
             }
             $limit = (int) ($query['limit'] ?? 0);
             $offset = (int) ($query['offset'] ?? 0);
             $features = $this->features[$dataSetId] ?? [];
-            $page = \array_slice($features, $offset, $limit);
+            $page = array_slice($features, $offset, $limit);
 
             // With count=true, the broker gives the number of entities in a header.
             $headers = [];
             if ('true' === ($query['count'] ?? null)) {
-                $headers['NGSILD-Results-Count'] = (string) \count($features);
+                $headers['NGSILD-Results-Count'] = (string) count($features);
             }
 
             // The broker links the next page in the Link header, as Scorpio does.
-            if ($limit > 0 && $offset + $limit < \count($features)) {
+            if ($limit > 0 && $offset + $limit < count($features)) {
                 $next = '/ngsi-ld/v1/entities?'.http_build_query([...$query, 'offset' => $offset + $limit]);
-                $headers['Link'] = \sprintf('<%s>;rel="next";type="application/ld+json"', $next);
+                $headers['Link'] = sprintf('<%s>;rel="next";type="application/ld+json"', $next);
             }
 
             return new MockResponse(

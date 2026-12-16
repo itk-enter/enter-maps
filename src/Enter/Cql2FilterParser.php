@@ -50,8 +50,8 @@ final readonly class Cql2FilterParser
      */
     public function parse(string $json): Cql2Filter
     {
-        if (\strlen($json) > self::MAX_LENGTH) {
-            throw new InvalidFilterException(\sprintf('The filter is longer than %d characters.', self::MAX_LENGTH));
+        if (strlen($json) > self::MAX_LENGTH) {
+            throw new InvalidFilterException(sprintf('The filter is longer than %d characters.', self::MAX_LENGTH));
         }
 
         try {
@@ -76,7 +76,7 @@ final readonly class Cql2FilterParser
     private function query(array $expression, int $depth): string
     {
         if ($depth > self::MAX_DEPTH) {
-            throw new InvalidFilterException(\sprintf('The filter has more than %d levels.', self::MAX_DEPTH));
+            throw new InvalidFilterException(sprintf('The filter has more than %d levels.', self::MAX_DEPTH));
         }
 
         $args = $expression['args'];
@@ -102,8 +102,8 @@ final readonly class Cql2FilterParser
     private function value(string|int|float|bool $value): string
     {
         return match (true) {
-            \is_bool($value) => $value ? 'true' : 'false',
-            \is_string($value) => '"'.$value.'"',
+            is_bool($value) => $value ? 'true' : 'false',
+            is_string($value) => '"'.$value.'"',
             default => json_encode($value, \JSON_THROW_ON_ERROR),
         };
     }

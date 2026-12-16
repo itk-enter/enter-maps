@@ -184,7 +184,7 @@ final class ModelFieldsFactoryTest extends TestCase
     private function modelFields(string $model, ?Translator $translator = null, string $locale = 'da'): ModelFields
     {
         $metadata = json_decode((string) file_get_contents(FakeEnter::METADATA_DIR.'/'.$model.'.json'), true, flags: \JSON_THROW_ON_ERROR);
-        \assert(\is_array($metadata));
+        assert(is_array($metadata));
 
         return new ModelFieldsFactory($translator ?? new Translator($locale))->fromMetadata($metadata, $locale);
     }

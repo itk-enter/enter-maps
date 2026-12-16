@@ -35,7 +35,7 @@ final readonly class ListMapConfigCommand
             $rows[] = [
                 (string) $mapConfiguration->getId(),
                 strtoupper(bin2hex($mapConfiguration->getId()->toBinary())),
-                \is_string($title) ? $title : '',
+                is_string($title) ? $title : '',
                 $this->urlGenerator->generate('app_embed_leaflet', ['id' => $mapConfiguration->getId()], UrlGeneratorInterface::ABSOLUTE_URL),
             ];
         }

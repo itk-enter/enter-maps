@@ -40,13 +40,13 @@ final class ModelTextsTest extends TestCase
     {
         $models = $this->models($this->translator(), $locale);
         $texts = Yaml::parseFile(self::TRANSLATIONS.'/models.'.$locale.'.yaml');
-        \assert(\is_array($texts));
+        assert(is_array($texts));
 
         $unknown = [];
         foreach ($texts as $section => $paths) {
-            \assert(\is_array($paths));
+            assert(is_array($paths));
             $sectionModels = ModelFieldsFactory::COMMON === $section ? $models : array_intersect_key($models, [$section => true]);
-            $this->assertNotSame([], $sectionModels, \sprintf('The section "%s" is not a model.', $section));
+            $this->assertNotSame([], $sectionModels, sprintf('The section "%s" is not a model.', $section));
             foreach ($this->keys($paths) as $key) {
                 if (!$this->exists($sectionModels, $key)) {
                     $unknown[] = $section.'.'.$key;
@@ -100,7 +100,7 @@ final class ModelTextsTest extends TestCase
         $models = [];
         foreach (glob(FakeEnter::METADATA_DIR.'/*.json') ?: [] as $file) {
             $metadata = json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);
-            \assert(\is_array($metadata));
+            assert(is_array($metadata));
             $fields = $factory->fromMetadata($metadata, $locale);
             $models[$fields->model] = $fields;
         }
@@ -117,7 +117,7 @@ final class ModelTextsTest extends TestCase
     {
         $keys = [];
         foreach ($tree as $key => $value) {
-            $keys = [...$keys, ...(\is_array($value) ? $this->keys($value, $prefix.$key.'.') : [$prefix.$key])];
+            $keys = [...$keys, ...(is_array($value) ? $this->keys($value, $prefix.$key.'.') : [$prefix.$key])];
         }
 
         return $keys;
@@ -137,7 +137,7 @@ final class ModelTextsTest extends TestCase
             if (null === $field || FieldKind::Hidden === $field->kind) {
                 continue;
             }
-            if (!isset($match[3]) || \array_key_exists($match[3], $field->options)) {
+            if (!isset($match[3]) || array_key_exists($match[3], $field->options)) {
                 return true;
             }
         }
