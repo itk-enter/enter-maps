@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+* [PR-40](https://github.com/itk-enter/enter-maps/pull/40)
+  Changed the coding standards to require global functions without a leading backslash
 * [PR-39](https://github.com/itk-enter/enter-maps/pull/39)
   Changed the builder to take the labels, formats and code texts of the fields from the data model of Enter
 * [PR-38](https://github.com/itk-enter/enter-maps/pull/38)
