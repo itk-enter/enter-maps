@@ -42,7 +42,7 @@ final readonly class ModelConditions
     {
         $field = null === $path || '' === $path ? null : $fields?->get($path);
 
-        return null !== $field && $field->kind->isFilterable() ? $field : null;
+        return $field instanceof FieldDefinition && $field->kind->isFilterable() ? $field : null;
     }
 
     /**
