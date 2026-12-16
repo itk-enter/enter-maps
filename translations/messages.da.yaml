@@ -258,6 +258,7 @@ builder:
     type_number: Tal
     type_boolean: Ja/nej
     value: Værdi
+    value_select: Vælg en værdi
     values: Værdier
     values_help: Én værdi på hver linje.
     "yes": Ja

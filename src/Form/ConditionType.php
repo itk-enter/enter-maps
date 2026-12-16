@@ -5,18 +5,25 @@ declare(strict_types=1);
 namespace App\Form;
 
 use App\Builder\Form\ConditionData;
+use App\Builder\ModelConditions;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * One condition of the fixed filter of a layer. The form has a field for
  * each type of value, and the template shows the one that the operator and
  * the type need.
+ *
+ * For a field of the data model, the template shows the codes of the field:
+ * a select in "value", and check boxes in "values". The check boxes send a
+ * list, and the form keeps it as one code on each line.
  */
 final class ConditionType extends AbstractType
 {
@@ -43,7 +50,7 @@ final class ConditionType extends AbstractType
                     'builder.form.type_boolean' => ConditionData::TYPE_BOOLEAN,
                 ],
             ])
-            ->add('value', TextType::class, ['label' => 'builder.form.value', 'required' => false])
+            ->add('value', TextType::class, ['label' => 'builder.form.value', 'required' => false, 'block_prefix' => 'condition_value'])
             ->add('flag', ChoiceType::class, [
                 'label' => 'builder.form.value',
                 'choices' => ['builder.form.yes' => true, 'builder.form.no' => false],
@@ -53,6 +60,14 @@ final class ConditionType extends AbstractType
             ->add('open', CheckboxType::class, ['label' => 'builder.form.condition_open', 'help' => 'builder.form.condition_open_help', 'required' => false])
             ->add('label', TextType::class, ['label' => 'builder.form.condition_label', 'help' => 'builder.form.condition_label_help', 'required' => false])
             ->add('checked', CheckboxType::class, ['label' => 'builder.form.condition_checked', 'required' => false]);
+
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event): void {
+            $data = $event->getData();
+            if (is_array($data) && is_array($data['values'] ?? null)) {
+                $data['values'] = ModelConditions::lines($data['values']);
+                $event->setData($data);
+            }
+        });
     }
 
     public function configureOptions(OptionsResolver $resolver): void
