@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+* [PR-41](https://github.com/itk-enter/enter-maps/pull/41)
+  Changed the conditions of a filter to take the type, the operators and the codes from the data model of Enter
 * [PR-40](https://github.com/itk-enter/enter-maps/pull/40)
   Changed the coding standards to require global functions without a leading backslash
 * [PR-39](https://github.com/itk-enter/enter-maps/pull/39)
