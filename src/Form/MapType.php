@@ -8,6 +8,7 @@ use App\Builder\Form\MapData;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -64,7 +65,18 @@ final class MapType extends AbstractType
                 'by_reference' => false,
                 'button_add_options' => ['label' => 'builder.form.layer_add'],
                 'button_delete_options' => ['label' => 'builder.form.layer_delete'],
-            ]);
+            ])
+            ->add('filters', LiveCollectionType::class, [
+                'label' => false,
+                'entry_type' => FilterType::class,
+                'entry_options' => ['label' => false],
+                'allow_add' => true,
+                'allow_delete' => true,
+                'by_reference' => false,
+                'button_add_options' => ['label' => 'builder.form.map_filter_add'],
+                'button_delete_options' => ['label' => 'builder.form.map_filter_delete'],
+            ])
+            ->add('rawFilters', HiddenType::class);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

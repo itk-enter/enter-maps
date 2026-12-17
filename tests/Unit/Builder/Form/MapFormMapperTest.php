@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Builder\Form;
 
 use App\Builder\Form\ConditionData;
 use App\Builder\Form\FieldData;
+use App\Builder\Form\FilterData;
 use App\Builder\Form\LayerData;
 use App\Builder\Form\MapData;
 use App\Builder\Form\MapFormMapper;
@@ -118,6 +119,100 @@ final class MapFormMapperTest extends TestCase
 
         $this->assertStringContainsString('"values":{}', $json);
         $this->assertStringContainsString('"report":{}', $json);
+    }
+
+    public function testReadsAnOpenFilterOfTheMap(): void
+    {
+        $data = $this->mapper->toData($this->fixture('toilets'));
+
+        $this->assertNull($data->rawFilters);
+        $this->assertCount(1, $data->filters);
+        $filter = $data->filters[0];
+        $this->assertSame([FilterData::TYPE_SELECT, 'Kørestolsadgang', 'wheelchairAccessible'], [$filter->type, $filter->label, $filter->path]);
+        $this->assertSame("yes\nlimited\nno", $filter->codes);
+        $this->assertSame('0', $filter->layers);
+        $this->assertSame('{"yes":"Ja","limited":"Delvist","no":"Nej"}', $filter->values);
+        $this->assertSame('{}', $filter->dataValues);
+    }
+
+    public function testKeepsTheOpenFiltersAsJsonIfTheFormCannotShowOne(): void
+    {
+        $data = $this->mapper->toData($this->fixture('toilets-and-parking'));
+
+        $this->assertSame([], $data->filters);
+        $this->assertNotNull($data->rawFilters);
+        $this->assertStringContainsString('"Kun gratis"', $data->rawFilters);
+    }
+
+    /**
+     * @param array<string, mixed> $filter
+     */
+    #[DataProvider('filtersThatTheFormCannotShow')]
+    public function testDoesNotShowAnOpenFilterThatItCannotRead(array $filter): void
+    {
+        $original = $this->config([], ['filters' => [$filter]]);
+
+        $data = $this->mapper->toData($original);
+
+        $this->assertSame([], $data->filters);
+        $this->assertEquals([$filter], $this->decode($this->mapper->toConfig($data, $original))['filters']);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function filtersThatTheFormCannotShow(): iterable
+    {
+        $filter = ['type' => 'toggle', 'label' => 'Ryglæn', 'values' => ['true' => 'Ryglæn'], 'appliesTo' => [['layer' => 'benches', 'path' => 'backrest']]];
+
+        yield 'no type' => [['type' => 'list'] + $filter];
+        yield 'no layer' => [['appliesTo' => []] + $filter];
+        yield 'no path' => [['appliesTo' => [['layer' => 'benches']]] + $filter];
+        yield 'a layer that the form does not have' => [['appliesTo' => [['layer' => 'parking', 'path' => 'backrest']]] + $filter];
+        yield 'two values in the data' => [['appliesTo' => [
+            ['layer' => 'benches', 'path' => 'backrest', 'codes' => ['true' => true]],
+            ['layer' => 'benches', 'path' => 'backrest', 'codes' => ['true' => 1]],
+        ]] + $filter];
+    }
+
+    public function testWritesTheIdsOfTheLayersOfAnOpenFilter(): void
+    {
+        $data = $this->mapper->toData($this->config([]));
+        $second = clone $data->layers[0];
+        $second->id = null;
+        $second->label = 'Parkbænke';
+        // The editor removed a layer, so the keys have a gap.
+        $data->layers = [0 => $data->layers[0], 2 => $second];
+
+        $filter = new FilterData();
+        $filter->type = FilterData::TYPE_TOGGLE;
+        $filter->label = ' Ryglæn ';
+        $filter->path = 'backrest';
+        $filter->layers = "2\n0\n7";
+        $filter->values = '{"true":"Ryglæn"}';
+        $filter->dataValues = '{"true":true}';
+        $data->filters = [$filter];
+
+        $config = $this->decode($this->mapper->toConfig($data));
+
+        $this->assertSame([[
+            'type' => 'toggle',
+            'label' => 'Ryglæn',
+            'values' => ['true' => 'Ryglæn'],
+            'appliesTo' => [
+                ['layer' => 'parkbaenke', 'path' => 'backrest', 'codes' => ['true' => true]],
+                ['layer' => 'benches', 'path' => 'backrest', 'codes' => ['true' => true]],
+            ],
+        ]], $config['filters']);
+    }
+
+    public function testWritesNoOpenFiltersWithoutFilters(): void
+    {
+        $original = $this->config([], ['filters' => [['type' => 'select', 'label' => 'Materiale', 'values' => ['wood' => 'Træ'], 'appliesTo' => [['layer' => 'benches', 'path' => 'material']]]]]);
+        $data = $this->mapper->toData($original);
+        $data->filters = [];
+
+        $this->assertArrayNotHasKey('filters', $this->decode($this->mapper->toConfig($data, $original)));
     }
 
     public function testKeepsAFilterWithMoreThanOneLevel(): void
