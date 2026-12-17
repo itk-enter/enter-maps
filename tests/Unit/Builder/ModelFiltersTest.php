@@ -88,15 +88,17 @@ final class ModelFiltersTest extends TestCase
     {
         $filter = $this->filters->applyToFormValues(['path' => 'material', 'type' => FilterData::TYPE_SELECT, 'codes' => "wood\nunknown\nmetal", 'layers' => ['2', '9']], self::LAYERS, 'da');
 
+        // A filter of the type "select" from the JSON step stays "select".
         $this->assertSame(FilterData::TYPE_SELECT, $filter['type']);
         $this->assertSame('Materiale', $filter['label']);
         $this->assertSame("wood\nmetal", $filter['codes']);
         $this->assertSame('{"wood":"Træ","metal":"metal"}', $filter['values']);
         $this->assertSame('{}', $filter['dataValues']);
-        $this->assertSame('2', $filter['layers']);
+        // The filter applies to all the layers with the field.
+        $this->assertSame("0\n2", $filter['layers']);
     }
 
-    public function testSelectsAllCodesAndLayersIfNoneIsSelected(): void
+    public function testSelectsAllCodesIfNoneIsSelected(): void
     {
         $filter = $this->filters->applyToFormValues(['path' => 'material', 'label' => 'Materialet', 'type' => FilterData::TYPE_TOGGLE, 'codes' => [], 'layers' => ''], self::LAYERS, 'da');
 

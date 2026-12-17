@@ -274,33 +274,25 @@
                                     <div class="{{ grid }}">
                                         {{ form_row(filter.path, {choices: filterChoices}) }}
                                         {{ form_row(filter.label) }}
-                                        {# Only a field with one code for each place can have the choice of one code. #}
-                                        {% if target and target.field.kind.value == 'choice' %}
-                                            {{ form_row(filter.type, {choices: filter.type.vars.choices|filter(choice => choice.value != 'toggle')}) }}
-                                        {% else %}
-                                            {% do filter.type.setRendered %}
-                                        {% endif %}
                                     </div>
-                                    {% if target %}
-                                        {% if target.field.kind.value != 'boolean' %}
-                                            <twig:Form:Fieldset legend="{{ 'builder.form.map_filter_codes'|trans }}">
-                                                {% set checked = filter.codes.vars.value|split('\n') %}
-                                                {% for code, text in target.field.options %}
-                                                    <twig:Form:Checkbox value="{{ code }}" :checked="code in checked" name="{{ filter.codes.vars.full_name }}[]">{{ text }}</twig:Form:Checkbox>
-                                                {% endfor %}
-                                            </twig:Form:Fieldset>
-                                        {% endif %}
-                                        <twig:Form:Fieldset legend="{{ 'builder.form.map_filter_layers'|trans }}">
-                                            {% set checked = filter.layers.vars.value|split('\n') %}
-                                            {% for key, label in target.layers %}
-                                                <twig:Form:Checkbox value="{{ key }}" :checked="key in checked" name="{{ filter.layers.vars.full_name }}[]">{{ label }}</twig:Form:Checkbox>
+                                    {% if target and target.field.kind.value != 'boolean' %}
+                                        {# A select with more than one choice. No selected code gives all codes. #}
+                                        {% set selected = filter.codes.vars.value|split('\n') %}
+                                        <twig:Form:Select id="{{ filter.codes.vars.id }}" label="{{ 'builder.form.map_filter_codes'|trans }}" name="{{ filter.codes.vars.full_name }}[]" :multiple="true" size="{{ min(target.field.options|length, 8) }}" aria-describedby="{{ filter.codes.vars.id }}-help">
+                                            {% for code, text in target.field.options %}
+                                                <option value="{{ code }}"{% if code in selected %} selected{% endif %}>{{ text }}</option>
                                             {% endfor %}
-                                        </twig:Form:Fieldset>
+                                        </twig:Form:Select>
+                                        <p id="{{ filter.codes.vars.id }}-help" class="m-0 text-sm text-text-muted">{{ 'builder.form.map_filter_codes_help'|trans }}</p>
+                                    {% endif %}
+                                    {% if target %}
+                                        <p class="m-0 text-sm text-text-muted">{{ 'builder.form.map_filter_layers'|trans({'%layers%': target.layers|join(', ')}) }}</p>
                                     {% endif %}
                                     {{ form_errors(filter.codes) }}
                                     {{ form_errors(filter.layers) }}
                                     {% do filter.codes.setRendered %}
-                                    {% do filter.layers.setRendered %}
+                                    {{ form_widget(filter.type) }}
+                                    {{ form_widget(filter.layers) }}
                                     {{ form_widget(filter.values) }}
                                     {{ form_widget(filter.dataValues) }}
                                 </fieldset>

@@ -14,13 +14,15 @@ use App\Model\ModelFields;
  * filter reads a field with codes or a yes-no field. The kind of the field
  * gives the type of the filter, and the model gives the codes and texts.
  *
- * - Choice: "select" or "multiselect", with the codes of the field.
- * - MultiChoice: "multiselect". The map compares each item of the list.
+ * - Choice and MultiChoice: "multiselect", with the codes of the field. The
+ *   map shows a check box for each code. For a list of codes, the map
+ *   compares each item of the list. A filter of the type "select" from the
+ *   JSON step stays "select".
  * - Boolean: "toggle", with the one code "true" for the value true.
  *
- * A filter applies to the layers whose data model has the field. The editor
- * can remove layers and codes. If no layer or no code is selected, the
- * filter gets all of them.
+ * A filter applies to all the layers whose data model has the field. The
+ * editor can remove codes. If no code is selected, the filter gets all of
+ * them.
  *
  * Example: two layers of benches and the field "backrest" give a filter of
  * the type "toggle", the values {"true": "Ryglæn"}, the values in the data
@@ -91,7 +93,8 @@ final readonly class ModelFilters
     /**
      * Updates the values of one filter in the map form from the data model:
      * the type, the label, the codes with their texts, the values in the data
-     * and the layers. A filter on a field outside the models does not change.
+     * and the layers. The layers are always all the layers with the field. A
+     * filter on a field outside the models does not change.
      *
      * @param array<string, mixed>                    $filter the values of the filter in the form
      * @param array<int|string, array<string, mixed>> $layers the values of the layers in the form, with the key of each layer
@@ -106,7 +109,7 @@ final readonly class ModelFilters
         }
         $field = $target['field'];
 
-        $filter['layers'] = implode("\n", $this->selected($filter['layers'] ?? null, array_map(strval(...), array_keys($target['layers']))));
+        $filter['layers'] = implode("\n", array_keys($target['layers']));
         $label = trim(\is_string($filter['label'] ?? null) ? $filter['label'] : '');
         $filter['label'] = '' === $label ? FieldSnapshot::label($field) : $label;
 
@@ -133,7 +136,7 @@ final readonly class ModelFilters
      * Gives the selected items that are in $all, in the order of $all. If no
      * item is selected, all items are.
      *
-     * @param mixed        $selected the items as text with one item on each line, or as the list of the check boxes
+     * @param mixed        $selected the items as text with one item on each line, or as the list of the select
      * @param list<string> $all
      *
      * @return list<string>

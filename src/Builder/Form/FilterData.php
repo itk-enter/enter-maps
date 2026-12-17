@@ -12,9 +12,9 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  * user of the map can change. MapFormMapper makes "filters" of the config
  * from it.
  *
- * The filter reads one field in each of its layers. ModelFilters fills
- * $values and $dataValues from the data model of the data sets, so the
- * editor selects only the field, the codes and the layers.
+ * The filter reads one field in each of its layers. ModelFilters fills the
+ * type, the layers, $values and $dataValues from the data model of the data
+ * sets, so the editor selects only the field and the codes.
  *
  * Example: the field "material" of two layers of benches, with the codes
  * "wood" and "metal", gives $path "material", $codes "wood\nmetal",
@@ -40,7 +40,7 @@ final class FilterData
     public ?string $path = null;
 
     /**
-     * The codes that the filter offers, one on each line. The form shows them as check boxes.
+     * The codes that the filter offers, one on each line. The form shows them in a select with more than one choice.
      */
     public ?string $codes = null;
 

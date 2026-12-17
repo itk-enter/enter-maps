@@ -243,12 +243,9 @@ builder:
     map_filter_path: Field
     map_filter_label: Heading
     map_filter_label_help: Without a heading, the filter gets the name of the field.
-    map_filter_type: Choice
-    map_filter_type_multiselect: Select one or more values
-    map_filter_type_select: Select one value
-    map_filter_type_toggle: Turn on and off
     map_filter_codes: Values in the filter
-    map_filter_layers: Layers that the filter changes
+    map_filter_codes_help: Hold down Ctrl or Cmd to select more than one. Without a selected value, the filter gets all values.
+    map_filter_layers: "The filter applies to all layers with the field: %layers%."
     combine: The conditions
     combine_and: All conditions must match
     combine_or: At least one condition must match

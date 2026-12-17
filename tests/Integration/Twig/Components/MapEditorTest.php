@@ -707,21 +707,22 @@ final class MapEditorTest extends WebTestCase
         $this->assertNotContains('seats', $paths);
         $this->assertNotContains('name', $paths);
         $this->assertSame('Materiale', $crawler->filter('#map_filters_0_label')->attr('value'));
-        $this->assertSame(['multiselect', 'select'], $values($crawler->filter('#map_filters_0_type option')));
-        // All the codes and all the layers with the field are selected.
-        $codes = $crawler->filter('input[name="map[filters][0][codes][]"]');
+        // The builder has no choice of the type and no choice of the layers.
+        $this->assertCount(0, $crawler->filter('select#map_filters_0_type'));
+        $this->assertCount(0, $crawler->filter('input[type="checkbox"][name^="map[filters]"]'));
+        $this->assertStringContainsString('Bænke fra OSM', $crawler->filter('#step-layers')->text());
+        // A select with more than one choice, with all the codes selected.
+        $codes = $crawler->filter('select[multiple][name="map[filters][0][codes][]"] option');
         $this->assertSame(['wood', 'metal', 'steel', 'concrete', 'stone', 'granite', 'plastic'], $values($codes));
-        $this->assertCount(7, $codes->filter('[checked]'));
-        $this->assertSame(['0'], $values($crawler->filter('input[name="map[filters][0][layers][]"][checked]')));
+        $this->assertCount(7, $codes->filter('[selected]'));
 
         $component
-            ->set('map.filters.0.type', 'select')
             ->set('map.filters.0.codes', ['wood', 'metal'])
             ->call('save');
 
         $config = $this->savedConfig();
         $this->assertSame([[
-            'type' => 'select',
+            'type' => 'multiselect',
             'label' => 'Materiale',
             'values' => ['wood' => 'Træ', 'metal' => 'Metal'],
             'appliesTo' => [['layer' => 'baenke-fra-osm', 'path' => 'material']],
@@ -734,8 +735,8 @@ final class MapEditorTest extends WebTestCase
 
         $crawler = $component->set('map.filters.0.path', 'backrest')->render()->crawler();
 
-        $this->assertCount(0, $crawler->filter('#map_filters_0_type'));
-        $this->assertCount(0, $crawler->filter('input[name="map[filters][0][codes][]"]'));
+        $this->assertSame('toggle', $crawler->filter('#map_filters_0_type')->attr('value'));
+        $this->assertCount(0, $crawler->filter('select[name="map[filters][0][codes][]"]'));
 
         $component->set('map.filters.0.label', 'Med ryglæn')->call('save');
 
@@ -757,7 +758,7 @@ final class MapEditorTest extends WebTestCase
         } catch (UnprocessableEntityHttpException $exception) {
             $this->assertStringContainsString('map.filters.0.path: Udfyld feltet.', $exception->getMessage());
             $this->assertStringContainsString('map.filters.0.codes: Vælg et felt med koder eller ja og nej.', $exception->getMessage());
-            $this->assertStringContainsString('map.filters.0.layers: Vælg mindst ét lag, som har feltet.', $exception->getMessage());
+            $this->assertStringContainsString('map.filters.0.layers: Ingen af lagene har feltet.', $exception->getMessage());
         }
     }
 

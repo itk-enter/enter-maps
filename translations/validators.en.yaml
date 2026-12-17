@@ -7,5 +7,5 @@ builder:
       boolean: Type true or false on each line.
       view: Fill in the longitude, the latitude and the zoom, or leave all three empty.
       no_layer: The map must have at least one layer.
-      filter_layers: Select at least one layer that has the field.
+      filter_layers: None of the layers has the field.
       filter_values: Select a field with codes or yes and no.

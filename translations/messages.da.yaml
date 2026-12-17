@@ -243,12 +243,9 @@ builder:
     map_filter_path: Felt
     map_filter_label: Overskrift
     map_filter_label_help: Uden en overskrift får filteret feltets navn.
-    map_filter_type: Valg
-    map_filter_type_multiselect: Vælg en eller flere værdier
-    map_filter_type_select: Vælg én værdi
-    map_filter_type_toggle: Slå til og fra
     map_filter_codes: Værdier i filteret
-    map_filter_layers: Lag, som filteret ændrer
+    map_filter_codes_help: Hold Ctrl eller Cmd nede for at vælge flere. Uden en valgt værdi får filteret alle værdier.
+    map_filter_layers: "Filteret gælder for alle lag med feltet: %layers%."
     combine: Betingelserne
     combine_and: Alle betingelser skal passe
     combine_or: Mindst én betingelse skal passe

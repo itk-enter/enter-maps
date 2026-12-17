@@ -11,10 +11,10 @@ use Symfony\Component\Form\Forms;
 
 final class FilterTypeTest extends TestCase
 {
-    public function testKeepsTheCheckedItemsAsOneItemOnEachLine(): void
+    public function testKeepsTheSelectedCodesAsOneCodeOnEachLine(): void
     {
-        // The check boxes of the codes and of the layers send lists.
-        $data = $this->submit(['path' => 'material', 'label' => 'Materiale', 'type' => 'select', 'codes' => ['wood', '', 'metal'], 'layers' => ['0', '2'], 'values' => '{"wood":"Træ"}']);
+        // The select of the codes sends a list.
+        $data = $this->submit(['path' => 'material', 'label' => 'Materiale', 'type' => 'select', 'codes' => ['wood', '', 'metal'], 'layers' => "0\n2", 'values' => '{"wood":"Træ"}']);
 
         $this->assertSame(['material', 'Materiale', FilterData::TYPE_SELECT], [$data->path, $data->label, $data->type]);
         $this->assertSame("wood\nmetal", $data->codes);
