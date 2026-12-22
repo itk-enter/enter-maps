@@ -39,6 +39,6 @@ final readonly class FilterTarget
      */
     public function valueFor(int|string $code): string|int|float|bool
     {
-        return \array_key_exists($code, $this->codes) ? $this->codes[$code] : (string) $code;
+        return array_key_exists($code, $this->codes) ? $this->codes[$code] : (string) $code;
     }
 }

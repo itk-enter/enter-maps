@@ -54,9 +54,9 @@ final readonly class MapConfigParser
         }
 
         $version = $data instanceof \stdClass ? ($data->version ?? null) : null;
-        $schemaFile = \is_int($version) ? (self::SCHEMAS[$version] ?? null) : null;
+        $schemaFile = is_int($version) ? (self::SCHEMAS[$version] ?? null) : null;
         if (null === $schemaFile) {
-            throw new InvalidMapConfigException([\sprintf('/version: The supported versions are %s.', implode(', ', array_keys(self::SCHEMAS)))]);
+            throw new InvalidMapConfigException([sprintf('/version: The supported versions are %s.', implode(', ', array_keys(self::SCHEMAS)))]);
         }
 
         $errors = $this->validator->validate($data, $schemaFile);
@@ -85,7 +85,7 @@ final readonly class MapConfigParser
         $errors = [];
         foreach ($data['layers'] as $index => $layer) {
             foreach (isset($layer['icon']['svg']) ? $this->svgIconValidator->validate($layer['icon']['svg']) : [] as $error) {
-                $errors[] = \sprintf('/layers/%d/icon/svg: %s', $index, $error);
+                $errors[] = sprintf('/layers/%d/icon/svg: %s', $index, $error);
             }
         }
 
@@ -112,7 +112,7 @@ final readonly class MapConfigParser
             try {
                 $this->filterParser->parse(json_encode($layer['filter'], \JSON_THROW_ON_ERROR));
             } catch (InvalidFilterException $exception) {
-                $errors[] = \sprintf('/layers/%d/filter: %s', $index, $exception->getMessage());
+                $errors[] = sprintf('/layers/%d/filter: %s', $index, $exception->getMessage());
             }
         }
 
@@ -133,7 +133,7 @@ final readonly class MapConfigParser
         $layerIds = [];
         foreach ($data['layers'] as $index => $layer) {
             if (isset($layerIds[$layer['id']])) {
-                $errors[] = \sprintf('/layers/%d/id: The id "%s" is used by more than one layer.', $index, $layer['id']);
+                $errors[] = sprintf('/layers/%d/id: The id "%s" is used by more than one layer.', $index, $layer['id']);
             }
 
             $layerIds[$layer['id']] = true;
@@ -141,14 +141,14 @@ final readonly class MapConfigParser
 
         foreach ($data['filters'] ?? [] as $filterIndex => $filter) {
             foreach ($filter['appliesTo'] as $targetIndex => $target) {
-                $pointer = \sprintf('/filters/%d/appliesTo/%d', $filterIndex, $targetIndex);
+                $pointer = sprintf('/filters/%d/appliesTo/%d', $filterIndex, $targetIndex);
                 if (!isset($layerIds[$target['layer']])) {
-                    $errors[] = \sprintf('%s/layer: There is no layer with the id "%s".', $pointer, $target['layer']);
+                    $errors[] = sprintf('%s/layer: There is no layer with the id "%s".', $pointer, $target['layer']);
                 }
 
                 foreach (array_keys($target['codes'] ?? []) as $code) {
-                    if (!\array_key_exists($code, $filter['values'])) {
-                        $errors[] = \sprintf('%s/codes/%s: The filter has no code "%s".', $pointer, $code, $code);
+                    if (!array_key_exists($code, $filter['values'])) {
+                        $errors[] = sprintf('%s/codes/%s: The filter has no code "%s".', $pointer, $code, $code);
                     }
                 }
             }

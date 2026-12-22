@@ -77,7 +77,7 @@ final readonly class MapFormMapper
 
         $view = $this->object($config->view ?? null);
         $center = $this->list($view->center ?? null);
-        if (2 === \count($center)) {
+        if (2 === count($center)) {
             $data->viewLongitude = $this->float($center[0]);
             $data->viewLatitude = $this->float($center[1]);
             $data->viewZoom = $this->int($view->zoom ?? null);
@@ -131,8 +131,8 @@ final readonly class MapFormMapper
             'categories' => $data->categories,
             'routeLink' => $data->routeLink,
             'search' => [
-                'local' => \in_array($data->search, [MapData::SEARCH_LOCAL, MapData::SEARCH_BOTH], true),
-                'address' => \in_array($data->search, [MapData::SEARCH_ADDRESS, MapData::SEARCH_BOTH], true),
+                'local' => in_array($data->search, [MapData::SEARCH_LOCAL, MapData::SEARCH_BOTH], true),
+                'address' => in_array($data->search, [MapData::SEARCH_ADDRESS, MapData::SEARCH_BOTH], true),
             ],
         ];
 
@@ -188,7 +188,7 @@ final readonly class MapFormMapper
         // one of them, all of them stay in $extra, as they are.
         $openFilters = $this->list($layer->openFilters ?? null);
         $openConditions = array_map($this->openFilterToData(...), $openFilters);
-        if (\in_array(null, $openConditions, true)) {
+        if (in_array(null, $openConditions, true)) {
             $extra['openFilters'] = $openFilters;
         } else {
             $data->conditions = [...$data->conditions, ...$openConditions];
@@ -279,7 +279,7 @@ final readonly class MapFormMapper
     private function filterToData(\stdClass $filter, LayerData $data): void
     {
         $combine = $this->string($filter->op ?? null);
-        $isGroup = \in_array($combine, [LayerData::COMBINE_AND, LayerData::COMBINE_OR], true);
+        $isGroup = in_array($combine, [LayerData::COMBINE_AND, LayerData::COMBINE_OR], true);
         $comparisons = $isGroup ? $this->list($filter->args ?? null) : [$filter];
 
         $conditions = [];
@@ -335,7 +335,7 @@ final readonly class MapFormMapper
         $operator = $this->string($comparison->op ?? null);
         $args = $this->list($comparison->args ?? null);
         $path = $this->string($this->object($args[0] ?? null)->property ?? null);
-        if (null === $operator || !\in_array($operator, ConditionData::OPERATORS, true) || null === $path) {
+        if (null === $operator || !in_array($operator, ConditionData::OPERATORS, true) || null === $path) {
             return null;
         }
 
@@ -348,7 +348,7 @@ final readonly class MapFormMapper
 
         $values = 'in' === $operator ? $this->list($args[1] ?? null) : [$args[1] ?? null];
         $types = array_unique(array_map($this->type(...), $values));
-        if (1 !== \count($types) || null === $types[array_key_first($types)]) {
+        if (1 !== count($types) || null === $types[array_key_first($types)]) {
             return null;
         }
         $condition->type = $types[array_key_first($types)];
@@ -374,7 +374,7 @@ final readonly class MapFormMapper
         $closed = array_filter($data->conditions, static fn (ConditionData $condition): bool => !$condition->open);
         $comparisons = array_values(array_map($this->conditionToConfig(...), $closed));
 
-        return match (\count($comparisons)) {
+        return match (count($comparisons)) {
             0 => null,
             1 => $comparisons[0],
             default => ['op' => $data->combine, 'args' => $comparisons],
@@ -478,9 +478,9 @@ final readonly class MapFormMapper
     private function type(mixed $value): ?string
     {
         return match (true) {
-            \is_bool($value) => ConditionData::TYPE_BOOLEAN,
-            \is_int($value), \is_float($value) => ConditionData::TYPE_NUMBER,
-            \is_string($value) => ConditionData::TYPE_TEXT,
+            is_bool($value) => ConditionData::TYPE_BOOLEAN,
+            is_int($value), is_float($value) => ConditionData::TYPE_NUMBER,
+            is_string($value) => ConditionData::TYPE_TEXT,
             default => null,
         };
     }
@@ -488,8 +488,8 @@ final readonly class MapFormMapper
     private function valueToText(mixed $value): string
     {
         return match (true) {
-            \is_bool($value) => $value ? 'true' : 'false',
-            \is_scalar($value) => (string) $value,
+            is_bool($value) => $value ? 'true' : 'false',
+            is_scalar($value) => (string) $value,
             default => '',
         };
     }
@@ -520,7 +520,7 @@ final readonly class MapFormMapper
         $base = $this->slugger->slug((string) $layer->label)->lower()->toString();
         $base = '' === $base ? 'layer' : $base;
         $id = $base;
-        for ($number = 2; \in_array($id, $taken, true); ++$number) {
+        for ($number = 2; in_array($id, $taken, true); ++$number) {
             $id = $base.'-'.$number;
         }
 
@@ -539,17 +539,17 @@ final readonly class MapFormMapper
 
     private function string(mixed $value): ?string
     {
-        return \is_string($value) ? $value : null;
+        return is_string($value) ? $value : null;
     }
 
     private function int(mixed $value): ?int
     {
-        return \is_int($value) || \is_float($value) ? (int) $value : null;
+        return is_int($value) || is_float($value) ? (int) $value : null;
     }
 
     private function float(mixed $value): ?float
     {
-        return \is_int($value) || \is_float($value) ? (float) $value : null;
+        return is_int($value) || is_float($value) ? (float) $value : null;
     }
 
     private function object(mixed $value): \stdClass
@@ -562,7 +562,7 @@ final readonly class MapFormMapper
      */
     private function list(mixed $value): array
     {
-        return \is_array($value) ? array_values($value) : [];
+        return is_array($value) ? array_values($value) : [];
     }
 
     /**

@@ -644,7 +644,7 @@ final class MapEditorTest extends WebTestCase
         // The fields of Enter, such as the provider, are not fields of the model.
         $this->assertCount(0, $picker->filter('option[value="dataProvider"]'));
         // A stored path outside the model stays as the first choice.
-        $this->assertSame(['', 'dataProvider'], \array_slice($crawler->filter('#map_layers_0_detail_9_path option')->each(static fn (Crawler $option): ?string => $option->attr('value')), 0, 2));
+        $this->assertSame(['', 'dataProvider'], array_slice($crawler->filter('#map_layers_0_detail_9_path option')->each(static fn (Crawler $option): ?string => $option->attr('value')), 0, 2));
         $this->assertSame('dataProvider', $crawler->filter('#map_layers_0_detail_9_path option[selected]')->attr('value'));
 
         // The presets give the fields, and the model gives the labels and the formats.
@@ -931,6 +931,6 @@ final class MapEditorTest extends WebTestCase
 
     private function fixture(string $name): string
     {
-        return \dirname(__DIR__, 3).'/Fixtures/map-config/'.$name.'.json';
+        return dirname(__DIR__, 3).'/Fixtures/map-config/'.$name.'.json';
     }
 }

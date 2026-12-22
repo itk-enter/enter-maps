@@ -469,7 +469,7 @@ final class MapFormMapperTest extends TestCase
     private function fixture(string $name): \stdClass
     {
         /** @var \stdClass $config */
-        $config = json_decode((string) file_get_contents(\dirname(__DIR__, 3).'/Fixtures/map-config/'.$name.'.json'), false, 512, \JSON_THROW_ON_ERROR);
+        $config = json_decode((string) file_get_contents(dirname(__DIR__, 3).'/Fixtures/map-config/'.$name.'.json'), false, 512, \JSON_THROW_ON_ERROR);
 
         return $config;
     }

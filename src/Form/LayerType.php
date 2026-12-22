@@ -96,7 +96,7 @@ final class LayerType extends AbstractType
         });
         $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event): void {
             $data = $event->getData();
-            $this->addDataSet($event, \is_array($data) && \is_string($data['dataSet'] ?? null) ? $data['dataSet'] : null);
+            $this->addDataSet($event, is_array($data) && is_string($data['dataSet'] ?? null) ? $data['dataSet'] : null);
         });
     }
 
@@ -114,7 +114,7 @@ final class LayerType extends AbstractType
             return;
         }
 
-        if (null !== $current && '' !== $current && !\in_array($current, $dataSets, true)) {
+        if (null !== $current && '' !== $current && !in_array($current, $dataSets, true)) {
             $dataSets[$current] = $current;
         }
 

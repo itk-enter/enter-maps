@@ -33,8 +33,8 @@ final readonly class SvgIconValidator
      */
     public function validate(string $svg): array
     {
-        if (\strlen($svg) > self::MAX_LENGTH) {
-            return [\sprintf('The SVG is larger than %d bytes.', self::MAX_LENGTH)];
+        if (strlen($svg) > self::MAX_LENGTH) {
+            return [sprintf('The SVG is larger than %d bytes.', self::MAX_LENGTH)];
         }
 
         // A document type can declare entities that load other files.
@@ -58,7 +58,7 @@ final readonly class SvgIconValidator
                 continue;
             }
             $message = rtrim(trim($issue['message']), '.').'.';
-            $errors[] = $issue['line'] > 0 ? \sprintf('Line %d: %s', $issue['line'], $message) : $message;
+            $errors[] = $issue['line'] > 0 ? sprintf('Line %d: %s', $issue['line'], $message) : $message;
         }
 
         if (false === $clean) {
