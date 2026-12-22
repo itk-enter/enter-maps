@@ -258,6 +258,7 @@ builder:
     type_number: Number
     type_boolean: Yes/no
     value: Value
+    value_select: Select a value
     values: Values
     values_help: One value on each line.
     "yes": "Yes"

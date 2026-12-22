@@ -11,6 +11,7 @@ use App\Builder\Form\LayerData;
 use App\Builder\Form\MapData;
 use App\Builder\Form\MapFormMapper;
 use App\Builder\LayerDefaults;
+use App\Builder\ModelConditions;
 use App\Builder\PreviewStore;
 use App\Entity\MapConfiguration;
 use App\Form\LayerType;
@@ -389,12 +390,39 @@ final class MapEditor extends AbstractController
      *
      * @return list<array{path: string, label: string}>
      */
-    public function pathChoices(?string $dataSetId): array
+    public function pathChoices(?string $dataSetId, bool $filterable = false): array
     {
+        $fields = $this->snapshot->fieldsOf($dataSetId, $this->language());
+
         return array_map(
             static fn (FieldDefinition $field): array => ['path' => $field->path, 'label' => FieldSnapshot::label($field)],
-            $this->snapshot->fieldsOf($dataSetId, $this->language())?->displayable() ?? [],
+            ($filterable ? $fields?->filterable() : $fields?->displayable()) ?? [],
         );
+    }
+
+    /**
+     * The rules of a condition on a field of the data model of the data set:
+     * the field, its operators, the type of its value, and the limits of a
+     * number. Null if the path is not a field of the model that a filter can
+     * use. Then the condition has the select of the type, as before.
+     *
+     * @return array{field: FieldDefinition, operators: list<string>, type: string, min: float|null, max: float|null, step: string}|null
+     */
+    public function conditionRules(?string $dataSetId, ?string $path): ?array
+    {
+        $field = ModelConditions::field($this->snapshot->fieldsOf($dataSetId, $this->language()), $path);
+        if (!$field instanceof FieldDefinition) {
+            return null;
+        }
+
+        return [
+            'field' => $field,
+            'operators' => ModelConditions::operators($field),
+            'type' => ModelConditions::type($field),
+            'min' => $field->minimum ?? $field->exclusiveMinimum,
+            'max' => $field->maximum ?? $field->exclusiveMaximum,
+            'step' => $field->integer ? '1' : 'any',
+        ];
     }
 
     /**
@@ -407,7 +435,9 @@ final class MapEditor extends AbstractController
 
     /**
      * Gives the fields of the layers the format, the texts of the codes and
-     * the label from the data model, before the form renders again. It runs
+     * the label from the data model, and the conditions the type and the
+     * operators of their field (see ModelConditions), before the form renders
+     * again. It runs
      * before the form is submitted (see ComponentWithFormTrait), so the form
      * shows the new values at once.
      */
@@ -416,7 +446,16 @@ final class MapEditor extends AbstractController
     {
         $language = $this->language();
         foreach ($this->layerValues() as $key => $layer) {
-            $this->formValues['layers'][$key] = $this->snapshot->applyToFormValues($layer, $language);
+            $layer = $this->snapshot->applyToFormValues($layer, $language);
+            if (is_array($layer['conditions'] ?? null)) {
+                $fields = $this->snapshot->fieldsOf(is_string($layer['dataSet'] ?? null) ? $layer['dataSet'] : null, $language);
+                foreach ($layer['conditions'] as $index => $condition) {
+                    if (is_array($condition)) {
+                        $layer['conditions'][$index] = ModelConditions::applyToFormValues($condition, $fields);
+                    }
+                }
+            }
+            $this->formValues['layers'][$key] = $layer;
         }
     }
 
