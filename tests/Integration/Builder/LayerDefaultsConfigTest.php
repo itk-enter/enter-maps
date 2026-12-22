@@ -33,7 +33,7 @@ final class LayerDefaultsConfigTest extends KernelTestCase
             try {
                 self::getContainer()->get(MapConfigParser::class)->parse(json_encode(['version' => 1, 'title' => 'Kort', 'layers' => [$layer]], \JSON_THROW_ON_ERROR));
             } catch (InvalidMapConfigException $exception) {
-                $this->fail(\sprintf('The entry "%s" is not valid: %s', $type, implode(' ', $exception->errors)));
+                $this->fail(sprintf('The entry "%s" is not valid: %s', $type, implode(' ', $exception->errors)));
             }
         }
     }
@@ -45,7 +45,7 @@ final class LayerDefaultsConfigTest extends KernelTestCase
     public function testGivesALabelToEachFieldThatIsNotInTheModel(): void
     {
         $translator = self::getContainer()->get('translator');
-        \assert($translator instanceof TranslatorBagInterface);
+        assert($translator instanceof TranslatorBagInterface);
         $factory = new ModelFieldsFactory($translator);
 
         $missing = [];
@@ -55,7 +55,7 @@ final class LayerDefaultsConfigTest extends KernelTestCase
                 continue;
             }
             $metadata = json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);
-            \assert(\is_array($metadata));
+            assert(is_array($metadata));
             $fields = $factory->fromMetadata($metadata, 'da');
 
             $layerFields = ['subtitle' => $layer['row']['subtitle'] ?? null];
@@ -63,8 +63,8 @@ final class LayerDefaultsConfigTest extends KernelTestCase
                 $layerFields['detail '.$index] = $field;
             }
             foreach ($layerFields as $name => $field) {
-                if (\is_array($field) && !FieldSnapshot::displayable($fields, $field['path']) instanceof \App\Model\FieldDefinition && !isset($field['label'])) {
-                    $missing[] = \sprintf('%s %s (%s)', $type, $name, $field['path']);
+                if (is_array($field) && !FieldSnapshot::displayable($fields, $field['path']) instanceof \App\Model\FieldDefinition && !isset($field['label'])) {
+                    $missing[] = sprintf('%s %s (%s)', $type, $name, $field['path']);
                 }
             }
         }

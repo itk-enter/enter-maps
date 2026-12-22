@@ -59,7 +59,7 @@ final readonly class EmbedOptionsParser
 
         $locale = $settings->locale ?? null;
 
-        return \is_string($locale) && str_starts_with($locale, 'en') ? 'en' : 'da';
+        return is_string($locale) && str_starts_with($locale, 'en') ? 'en' : 'da';
     }
 
     /**
@@ -69,7 +69,7 @@ final readonly class EmbedOptionsParser
     {
         $value = $query[$name] ?? null;
 
-        return \is_string($value) && '' !== $value ? $value : null;
+        return is_string($value) && '' !== $value ? $value : null;
     }
 
     /**
@@ -112,7 +112,7 @@ final readonly class EmbedOptionsParser
     {
         $zoom = filter_var($this->string($query, 'zoom'), \FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => self::MAX_ZOOM]]);
 
-        return \is_int($zoom) ? $zoom : null;
+        return is_int($zoom) ? $zoom : null;
     }
 
     /**
@@ -125,13 +125,13 @@ final readonly class EmbedOptionsParser
     private function center(array $query): ?array
     {
         $parts = explode(',', $this->string($query, 'center') ?? '');
-        if (2 !== \count($parts)) {
+        if (2 !== count($parts)) {
             return null;
         }
 
         $longitude = filter_var(trim($parts[0]), \FILTER_VALIDATE_FLOAT);
         $latitude = filter_var(trim($parts[1]), \FILTER_VALIDATE_FLOAT);
-        if (!\is_float($longitude) || !\is_float($latitude) || abs($longitude) > 180 || abs($latitude) > 90) {
+        if (!is_float($longitude) || !is_float($latitude) || abs($longitude) > 180 || abs($latitude) > 90) {
             return null;
         }
 
@@ -155,7 +155,7 @@ final readonly class EmbedOptionsParser
 
         $known = [];
         foreach ($settings->layers ?? [] as $layer) {
-            if ($layer instanceof \stdClass && \is_string($layer->id ?? null)) {
+            if ($layer instanceof \stdClass && is_string($layer->id ?? null)) {
                 $known[] = $layer->id;
             }
         }
@@ -172,6 +172,6 @@ final readonly class EmbedOptionsParser
     {
         $value = $this->string($query, 'select');
 
-        return null !== $value && \strlen($value) <= self::MAX_SELECT_LENGTH ? $value : null;
+        return null !== $value && strlen($value) <= self::MAX_SELECT_LENGTH ? $value : null;
     }
 }

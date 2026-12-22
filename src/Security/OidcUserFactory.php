@@ -39,16 +39,16 @@ final readonly class OidcUserFactory
     {
         $issuer = $claims['iss'] ?? null;
         $subject = $claims['sub'] ?? null;
-        if (!\is_string($issuer) || '' === $issuer || !\is_string($subject) || '' === $subject) {
+        if (!is_string($issuer) || '' === $issuer || !is_string($subject) || '' === $subject) {
             throw new \InvalidArgumentException('The ID token has no "iss" or no "sub" claim.');
         }
 
         $user = $this->repository->findOneByLogin($issuer, $subject) ?? new User($issuer, $subject);
         $groups = $claims[$this->groupsClaim] ?? [];
-        $employee = \is_array($groups) && \in_array($this->employeeGroup, $groups, true);
+        $employee = is_array($groups) && in_array($this->employeeGroup, $groups, true);
         $user->update(
-            name: \is_string($claims['name'] ?? null) ? $claims['name'] : null,
-            email: \is_string($claims['email'] ?? null) ? $claims['email'] : null,
+            name: is_string($claims['name'] ?? null) ? $claims['name'] : null,
+            email: is_string($claims['email'] ?? null) ? $claims['email'] : null,
             roles: $employee ? [Role::EMPLOYEE] : [],
         );
         $user->logIn(new \DateTimeImmutable());

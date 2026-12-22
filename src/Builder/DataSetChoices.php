@@ -64,7 +64,7 @@ final readonly class DataSetChoices
 
         $result = [];
         foreach ($dataSets as $dataSet) {
-            $label = \sprintf('%s (%s)', $dataSet->title, $dataSet->id);
+            $label = sprintf('%s (%s)', $dataSet->title, $dataSet->id);
             $count = $counts[$dataSet->id] ?? null;
             if (null !== $count) {
                 $label .= ' – '.$this->translator->trans('builder.form.data_set_count', ['%count%' => $count]);
@@ -94,7 +94,7 @@ final readonly class DataSetChoices
         }
 
         $counts = $this->enter->countEntities($dataSets);
-        if (\in_array(null, $counts, true)) {
+        if (in_array(null, $counts, true)) {
             $item->expiresAfter(self::MISSING_COUNT_LIFETIME);
         }
         $this->cache->save($item->set($counts));

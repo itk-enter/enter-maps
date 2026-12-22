@@ -68,8 +68,8 @@ final readonly class ImportMapConfigCommand
         #[Argument('The JSON files with the map configurations')] array $files,
         #[Option('The format of the output: "text" for people, or "json" for scripts')] string $format = self::FORMAT_TEXT,
     ): int {
-        if (!\in_array($format, [self::FORMAT_TEXT, self::FORMAT_JSON], true)) {
-            $io->error(\sprintf('The format "%s" is not known. Use "text" or "json".', $format));
+        if (!in_array($format, [self::FORMAT_TEXT, self::FORMAT_JSON], true)) {
+            $io->error(sprintf('The format "%s" is not known. Use "text" or "json".', $format));
 
             return Command::INVALID;
         }
@@ -88,7 +88,7 @@ final readonly class ImportMapConfigCommand
 
                 continue;
             } catch (InvalidMapConfigException $exception) {
-                $errors->error([\sprintf('%s is not a valid map configuration.', $file), ...$exception->errors]);
+                $errors->error([sprintf('%s is not a valid map configuration.', $file), ...$exception->errors]);
                 $result = Command::FAILURE;
 
                 continue;
@@ -100,9 +100,9 @@ final readonly class ImportMapConfigCommand
 
             if (self::FORMAT_TEXT === $format) {
                 $io->success([
-                    \sprintf('Imported %s as %s.', $file, $id),
+                    sprintf('Imported %s as %s.', $file, $id),
                     ...$this->isFixture($file) ? ['This is fixture data for tests, not a real map.'] : [],
-                    \sprintf('Id in the database: %s', strtoupper(bin2hex($id->toBinary()))),
+                    sprintf('Id in the database: %s', strtoupper(bin2hex($id->toBinary()))),
                     $url,
                 ]);
             }

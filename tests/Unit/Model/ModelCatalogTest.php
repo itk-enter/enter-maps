@@ -47,7 +47,7 @@ final class ModelCatalogTest extends TestCase
         $this->assertNotNull($fields);
         $this->assertSame('Bench', $fields->model);
         $this->assertNotNull($fields->get('material'));
-        $requests = \count($this->enter->requests);
+        $requests = count($this->enter->requests);
 
         $this->assertNotNull($this->catalog->forDataSet('osm-bench', 'en'));
         $this->assertCount($requests, $this->enter->requests, 'The second call uses the cache.');
@@ -67,10 +67,10 @@ final class ModelCatalogTest extends TestCase
     {
         $this->assertNotNull($this->catalog->forDataSet('osm-bench', 'da'));
         $this->cache->deleteItem(ModelCatalog::metadataKey('/models/v1/Bench.json'));
-        $requests = \count($this->enter->requests);
+        $requests = count($this->enter->requests);
 
         $this->assertNotNull($this->catalog->forDataSet('osm-bench', 'da'));
-        $this->assertSame(['http://enter.example/models/v1/Bench.json'], \array_slice($this->enter->requests, $requests), 'The link comes from the cache, so /sources.json is not read.');
+        $this->assertSame(['http://enter.example/models/v1/Bench.json'], array_slice($this->enter->requests, $requests), 'The link comes from the cache, so /sources.json is not read.');
 
         $this->cache->deleteItem(ModelCatalog::metadataKey('/models/v1/Bench.json'));
         $this->enter->down = true;
@@ -82,7 +82,7 @@ final class ModelCatalogTest extends TestCase
     {
         $this->assertNull($this->catalog->forDataSet('no-metadata', 'da'));
         $this->assertNull($this->catalog->forDataSet('unknown', 'da'));
-        $requests = \count($this->enter->requests);
+        $requests = count($this->enter->requests);
 
         $this->assertNull($this->catalog->forDataSet('no-metadata', 'da'));
         $this->assertCount($requests, $this->enter->requests);
