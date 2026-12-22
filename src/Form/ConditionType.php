@@ -63,7 +63,7 @@ final class ConditionType extends AbstractType
 
         $builder->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event): void {
             $data = $event->getData();
-            if (\is_array($data) && \is_array($data['values'] ?? null)) {
+            if (is_array($data) && is_array($data['values'] ?? null)) {
                 $data['values'] = ModelConditions::lines($data['values']);
                 $event->setData($data);
             }
