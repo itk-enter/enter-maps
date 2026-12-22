@@ -51,7 +51,7 @@ final readonly class FieldSnapshot
     {
         $language = strtolower(substr((string) $locale, 0, 2));
 
-        return \in_array($language, self::LANGUAGES, true) ? $language : self::LANGUAGES[0];
+        return in_array($language, self::LANGUAGES, true) ? $language : self::LANGUAGES[0];
     }
 
     /**
@@ -89,12 +89,12 @@ final readonly class FieldSnapshot
      */
     public function applyToConfig(\stdClass $config): void
     {
-        $language = self::language(\is_string($config->locale ?? null) ? $config->locale : null);
-        foreach (\is_array($config->layers ?? null) ? $config->layers : [] as $layer) {
+        $language = self::language(is_string($config->locale ?? null) ? $config->locale : null);
+        foreach (is_array($config->layers ?? null) ? $config->layers : [] as $layer) {
             if (!$layer instanceof \stdClass) {
                 continue;
             }
-            $fields = $this->fieldsOf(\is_string($layer->dataSet ?? null) ? $layer->dataSet : null, $language);
+            $fields = $this->fieldsOf(is_string($layer->dataSet ?? null) ? $layer->dataSet : null, $language);
             if (!$fields instanceof ModelFields) {
                 continue;
             }
@@ -132,19 +132,19 @@ final readonly class FieldSnapshot
      */
     public function applyToFormValues(array $layer, string $language): array
     {
-        $fields = $this->fieldsOf(\is_string($layer['dataSet'] ?? null) ? $layer['dataSet'] : null, $language);
+        $fields = $this->fieldsOf(is_string($layer['dataSet'] ?? null) ? $layer['dataSet'] : null, $language);
         if (!$fields instanceof ModelFields) {
             return $layer;
         }
 
         foreach (['title', 'subtitle'] as $name) {
-            if (\is_array($layer[$name] ?? null)) {
+            if (is_array($layer[$name] ?? null)) {
                 $layer[$name] = $this->applyToFieldValues($layer[$name], $fields);
             }
         }
-        if (\is_array($layer['detail'] ?? null)) {
+        if (is_array($layer['detail'] ?? null)) {
             foreach ($layer['detail'] as $key => $field) {
-                if (\is_array($field)) {
+                if (is_array($field)) {
                     $layer['detail'][$key] = $this->applyToFieldValues($field, $fields);
                 }
             }
@@ -160,9 +160,9 @@ final readonly class FieldSnapshot
      */
     private function applyToFieldValues(array $values, ModelFields $fields): array
     {
-        $extra = json_decode(\is_string($values['extra'] ?? null) ? $values['extra'] : '{}', true);
-        $extra = \is_array($extra) ? $extra : [];
-        $field = self::displayable($fields, \is_string($values['path'] ?? null) ? $values['path'] : null);
+        $extra = json_decode(is_string($values['extra'] ?? null) ? $values['extra'] : '{}', true);
+        $extra = is_array($extra) ? $extra : [];
+        $field = self::displayable($fields, is_string($values['path'] ?? null) ? $values['path'] : null);
 
         if (!$field instanceof FieldDefinition) {
             // A path outside the model must not keep the texts of a field of the model.
@@ -174,11 +174,11 @@ final readonly class FieldSnapshot
             return $values;
         }
 
-        if (\array_key_exists('format', $values)) {
+        if (array_key_exists('format', $values)) {
             $values['format'] = $field->kind->format();
         }
-        if (\array_key_exists('label', $values)) {
-            $label = \is_string($values['label']) ? $values['label'] : '';
+        if (array_key_exists('label', $values)) {
+            $label = is_string($values['label']) ? $values['label'] : '';
             if ('' === trim($label) || $this->isLabelOfAField($label, $fields)) {
                 $values['label'] = self::label($field);
             }
@@ -195,12 +195,12 @@ final readonly class FieldSnapshot
 
     private function applyToField(\stdClass $field, ModelFields $fields, bool $addLabel): void
     {
-        $definition = self::displayable($fields, \is_string($field->path ?? null) ? $field->path : null);
+        $definition = self::displayable($fields, is_string($field->path ?? null) ? $field->path : null);
         if (!$definition instanceof FieldDefinition) {
             return;
         }
 
-        if ($addLabel && (!\is_string($field->label ?? null) || '' === trim($field->label))) {
+        if ($addLabel && (!is_string($field->label ?? null) || '' === trim($field->label))) {
             $field->label = self::label($definition);
         }
         $format = $definition->kind->format();
@@ -225,7 +225,7 @@ final readonly class FieldSnapshot
         $objects = [
             $row instanceof \stdClass ? ($row->title ?? null) : null,
             $row instanceof \stdClass ? ($row->subtitle ?? null) : null,
-            ...(\is_array($layer->detail ?? null) ? $layer->detail : []),
+            ...(is_array($layer->detail ?? null) ? $layer->detail : []),
         ];
         if (!$objects[0] instanceof \stdClass) {
             // Without a title, the subtitle must not count as the title.

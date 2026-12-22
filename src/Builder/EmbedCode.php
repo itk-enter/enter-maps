@@ -46,9 +46,9 @@ final readonly class EmbedCode
         $title = $map->getConfig()->title ?? null;
 
         return implode("\n", [
-            \sprintf('<iframe src="%s"', $this->escape($url)),
-            \sprintf('%stitle="%s"', self::INDENT, $this->escape(\is_string($title) ? $title : '')),
-            \sprintf('%swidth="100%%" height="%d" loading="lazy" style="border:0"', self::INDENT, $height),
+            sprintf('<iframe src="%s"', $this->escape($url)),
+            sprintf('%stitle="%s"', self::INDENT, $this->escape(is_string($title) ? $title : '')),
+            sprintf('%swidth="100%%" height="%d" loading="lazy" style="border:0"', self::INDENT, $height),
             self::INDENT.'referrerpolicy="strict-origin-when-cross-origin"></iframe>',
         ]);
     }

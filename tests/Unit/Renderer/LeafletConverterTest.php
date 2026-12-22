@@ -26,7 +26,7 @@ final class LeafletConverterTest extends TestCase
 
     protected function setUp(): void
     {
-        $validator = new JsonSchemaValidator(\dirname(__DIR__, 3).'/config/schema');
+        $validator = new JsonSchemaValidator(dirname(__DIR__, 3).'/config/schema');
         $this->parser = new MapConfigParser($validator, new Cql2FilterParser($validator), new SvgIconValidator());
 
         // The same path as the route of the data proxy.
@@ -52,10 +52,10 @@ final class LeafletConverterTest extends TestCase
     #[DataProvider('fixtureProvider')]
     public function testConvertsTheFixture(string $name): void
     {
-        $config = $this->parser->parse((string) file_get_contents(\dirname(__DIR__, 2).'/Fixtures/map-config/'.$name.'.json'));
+        $config = $this->parser->parse((string) file_get_contents(dirname(__DIR__, 2).'/Fixtures/map-config/'.$name.'.json'));
         $json = json_encode($this->converter->convert($config), \JSON_THROW_ON_ERROR | \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE)."\n";
 
-        $snapshot = \dirname(__DIR__, 2).'/Fixtures/map-json/leaflet/'.$name.'.json';
+        $snapshot = dirname(__DIR__, 2).'/Fixtures/map-json/leaflet/'.$name.'.json';
         if ('1' === getenv('UPDATE_SNAPSHOTS')) {
             file_put_contents($snapshot, $json);
         }
@@ -122,14 +122,14 @@ final class LeafletConverterTest extends TestCase
 
     public function testTheSchemaHasTheNamesOfTheIcons(): void
     {
-        $schema = json_decode((string) file_get_contents(\dirname(__DIR__, 3).'/config/schema/map-config.v1.json'), true, 512, \JSON_THROW_ON_ERROR);
+        $schema = json_decode((string) file_get_contents(dirname(__DIR__, 3).'/config/schema/map-config.v1.json'), true, 512, \JSON_THROW_ON_ERROR);
 
         $this->assertSame(array_keys(new Icons()->all()), $schema['$defs']['layer']['properties']['icon']['properties']['name']['enum']);
     }
 
     public function testTheSchemaHasTheNamesOfTheLeafletBaseMaps(): void
     {
-        $schema = json_decode((string) file_get_contents(\dirname(__DIR__, 3).'/config/schema/map-config.v1.json'), true, 512, \JSON_THROW_ON_ERROR);
+        $schema = json_decode((string) file_get_contents(dirname(__DIR__, 3).'/config/schema/map-config.v1.json'), true, 512, \JSON_THROW_ON_ERROR);
 
         $this->assertSame(array_keys(new BaseMaps()->leaflet()), $schema['properties']['leaflet']['properties']['baseMap']['enum']);
     }

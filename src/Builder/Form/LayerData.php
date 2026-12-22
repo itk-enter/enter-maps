@@ -85,7 +85,7 @@ final class LayerData
     {
         $fields = ['title' => $this->title];
         foreach ($this->detail as $index => $field) {
-            $fields[\sprintf('detail[%d]', $index)] = $field;
+            $fields[sprintf('detail[%d]', $index)] = $field;
         }
 
         foreach ($fields as $path => $field) {

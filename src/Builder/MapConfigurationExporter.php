@@ -33,7 +33,7 @@ final readonly class MapConfigurationExporter
     public function fileName(MapConfiguration $map): string
     {
         $title = $map->getConfig()->title ?? null;
-        $name = \is_string($title) ? $this->slugger->slug($title)->lower()->toString() : '';
+        $name = is_string($title) ? $this->slugger->slug($title)->lower()->toString() : '';
 
         return ('' === $name ? (string) $map->getId() : $name).'.json';
     }

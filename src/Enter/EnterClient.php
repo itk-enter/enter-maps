@@ -54,16 +54,16 @@ final readonly class EnterClient
 
         $dataSets = [];
         foreach ($items as $item) {
-            if (!\is_array($item) || !\is_string($item['id'] ?? null) || !\is_string($item['title'] ?? null)) {
+            if (!is_array($item) || !is_string($item['id'] ?? null) || !is_string($item['title'] ?? null)) {
                 continue;
             }
 
             $dataSets[$item['id']] = new DataSet(
                 id: $item['id'],
                 title: $item['title'],
-                model: \is_string($item['model'] ?? null) ? $item['model'] : null,
-                contextUrl: \is_string($item['context_url'] ?? null) ? $item['context_url'] : null,
-                modelVersion: \is_string($item['model_version'] ?? null) ? $item['model_version'] : null,
+                model: is_string($item['model'] ?? null) ? $item['model'] : null,
+                contextUrl: is_string($item['context_url'] ?? null) ? $item['context_url'] : null,
+                modelVersion: is_string($item['model_version'] ?? null) ? $item['model_version'] : null,
                 metadataPath: $this->metadataPath($item['metadata_url'] ?? null),
             );
         }
@@ -84,7 +84,7 @@ final readonly class EnterClient
     public function getModelMetadata(string $path): array
     {
         if (!$this->isPath($path)) {
-            throw new \InvalidArgumentException(\sprintf('"%s" is not a path on the base URI of Enter.', $path));
+            throw new \InvalidArgumentException(sprintf('"%s" is not a path on the base URI of Enter.', $path));
         }
 
         return $this->get($path, [])[0];
@@ -103,17 +103,17 @@ final readonly class EnterClient
      */
     private function metadataPath(mixed $url): ?string
     {
-        if (!\is_string($url)) {
+        if (!is_string($url)) {
             return null;
         }
 
         $path = parse_url($url, \PHP_URL_PATH);
         $query = parse_url($url, \PHP_URL_QUERY);
-        if (!\is_string($path) || !$this->isPath($path)) {
+        if (!is_string($path) || !$this->isPath($path)) {
             return null;
         }
 
-        return \is_string($query) && '' !== $query ? $path.'?'.$query : $path;
+        return is_string($query) && '' !== $query ? $path.'?'.$query : $path;
     }
 
     /**
@@ -153,7 +153,7 @@ final readonly class EnterClient
             }
         }
 
-        throw new EnterUnavailableException(\sprintf('Enter returned more than %d pages of entities of "%s".', self::MAX_PAGES, $dataSet->id));
+        throw new EnterUnavailableException(sprintf('Enter returned more than %d pages of entities of "%s".', self::MAX_PAGES, $dataSet->id));
     }
 
     /**
@@ -203,7 +203,7 @@ final readonly class EnterClient
     private function entitiesRequest(DataSet $dataSet, ?Cql2Filter $filter, int $limit): array
     {
         $query = [
-            'q' => \sprintf('sourceId=="%s"', $dataSet->id).($filter instanceof Cql2Filter ? ';'.$filter->query : ''),
+            'q' => sprintf('sourceId=="%s"', $dataSet->id).($filter instanceof Cql2Filter ? ';'.$filter->query : ''),
             'format' => 'simplified',
             'limit' => $limit,
         ];
@@ -213,7 +213,7 @@ final readonly class EnterClient
 
         $headers = ['Accept' => 'application/geo+json'];
         if (null !== $dataSet->contextUrl) {
-            $headers['Link'] = \sprintf('<%s>; rel="http://www.w3.org/ns/json-ld#context"; type="application/ld+json"', $dataSet->contextUrl);
+            $headers['Link'] = sprintf('<%s>; rel="http://www.w3.org/ns/json-ld#context"; type="application/ld+json"', $dataSet->contextUrl);
         }
 
         return [$query, $headers];
@@ -232,13 +232,13 @@ final readonly class EnterClient
         [$collection, $responseHeaders] = $this->get(self::ENTITIES_PATH, ['query' => $query, 'headers' => $headers]);
 
         $pageFeatures = $collection['features'] ?? null;
-        if (!\is_array($pageFeatures) || !array_is_list($pageFeatures)) {
-            throw new EnterUnavailableException(\sprintf('Enter returned entities of "%s" that are not a GeoJSON feature collection.', $dataSet->id));
+        if (!is_array($pageFeatures) || !array_is_list($pageFeatures)) {
+            throw new EnterUnavailableException(sprintf('Enter returned entities of "%s" that are not a GeoJSON feature collection.', $dataSet->id));
         }
 
         $features = [];
         foreach ($pageFeatures as $feature) {
-            if (\is_array($feature)) {
+            if (is_array($feature)) {
                 $features[] = $this->removeProperties($feature);
             }
         }
@@ -273,7 +273,7 @@ final readonly class EnterClient
      */
     private function removeProperties(array $feature): array
     {
-        if (\is_array($feature['properties'] ?? null)) {
+        if (is_array($feature['properties'] ?? null)) {
             foreach (self::REMOVED_PROPERTIES as $property) {
                 unset($feature['properties'][$property]);
             }
@@ -296,7 +296,7 @@ final readonly class EnterClient
 
             return [$response->toArray(), $response->getHeaders()];
         } catch (ExceptionInterface $exception) {
-            throw new EnterUnavailableException(\sprintf('Enter did not return %s: %s', $url, $exception->getMessage()), $exception->getCode(), previous: $exception);
+            throw new EnterUnavailableException(sprintf('Enter did not return %s: %s', $url, $exception->getMessage()), $exception->getCode(), previous: $exception);
         }
     }
 }

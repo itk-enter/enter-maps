@@ -97,7 +97,7 @@ final readonly class ModelCatalog
             if ($link->isHit()) {
                 $path = $link->get();
 
-                return \is_string($path) ? $this->metadataAt($path) : null;
+                return is_string($path) ? $this->metadataAt($path) : null;
             }
 
             $dataSet = $this->enter->getDataSets()[$dataSetId] ?? null;
@@ -166,8 +166,8 @@ final readonly class ModelCatalog
                 'dataSet' => $dataSet->id,
                 'model' => $dataSet->model,
                 'version' => $dataSet->modelVersion,
-                'metadataModel' => \is_string($model) ? $model : '?',
-                'metadataVersion' => \is_string($version) ? $version : '?',
+                'metadataModel' => is_string($model) ? $model : '?',
+                'metadataVersion' => is_string($version) ? $version : '?',
             ]);
         }
     }

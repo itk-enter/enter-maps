@@ -30,7 +30,7 @@ final class MapConfigurationFactoryTest extends TestCase
 
     protected function setUp(): void
     {
-        $validator = new JsonSchemaValidator(\dirname(__DIR__, 3).'/config/schema');
+        $validator = new JsonSchemaValidator(dirname(__DIR__, 3).'/config/schema');
         $this->parser = new MapConfigParser($validator, new Cql2FilterParser($validator), new SvgIconValidator());
 
         $routes = new RouteCollection();
@@ -42,7 +42,7 @@ final class MapConfigurationFactoryTest extends TestCase
 
     public function testStoresTheConfigurationAndTheResultOfTheConverter(): void
     {
-        $json = (string) file_get_contents(\dirname(__DIR__, 2).'/Fixtures/map-config/toilets.json');
+        $json = (string) file_get_contents(dirname(__DIR__, 2).'/Fixtures/map-config/toilets.json');
 
         $mapConfiguration = $this->factory->create($json, [Renderer::Leaflet]);
 
@@ -56,7 +56,7 @@ final class MapConfigurationFactoryTest extends TestCase
 
     public function testRunsOnlyTheConvertersOfTheSelectedRenderers(): void
     {
-        $json = (string) file_get_contents(\dirname(__DIR__, 2).'/Fixtures/map-config/toilets.json');
+        $json = (string) file_get_contents(dirname(__DIR__, 2).'/Fixtures/map-config/toilets.json');
 
         $mapConfiguration = $this->factory->create($json, []);
 

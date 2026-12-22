@@ -16,7 +16,7 @@ final class Cql2FilterParserTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->parser = new Cql2FilterParser(new JsonSchemaValidator(\dirname(__DIR__, 3).'/config/schema'));
+        $this->parser = new Cql2FilterParser(new JsonSchemaValidator(dirname(__DIR__, 3).'/config/schema'));
     }
 
     /**
