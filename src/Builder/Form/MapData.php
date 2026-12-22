@@ -52,11 +52,45 @@ final class MapData
     public ?int $zoomGate = null;
 
     /**
-     * @var list<LayerData>
+     * The layers, with the key of each layer in the form. A key stays when the
+     * editor removes another layer, so the keys can have gaps.
+     *
+     * @var array<int, LayerData>
      */
     #[Assert\Valid]
     #[Assert\Count(min: 1, max: 20, minMessage: 'builder.form.error.no_layer')]
     public array $layers = [];
+
+    /**
+     * The open filters of the map, which the user of the map can change.
+     *
+     * @var list<FilterData>
+     */
+    #[Assert\Valid]
+    #[Assert\Count(max: 20)]
+    public array $filters = [];
+
+    /**
+     * The open filters as JSON, if the form cannot show one of them, for
+     * example a filter that reads different fields in its layers. Then the
+     * form does not change the open filters.
+     */
+    public ?string $rawFilters = null;
+
+    /**
+     * Each open filter applies to at least one layer, and only to layers that the form has.
+     */
+    #[Assert\Callback]
+    public function validateFilterLayers(ExecutionContextInterface $context): void
+    {
+        $keys = array_map(strval(...), array_keys($this->layers));
+        foreach ($this->filters as $index => $filter) {
+            $layers = $filter->layerKeys();
+            if ([] === $layers || [] !== array_diff($layers, $keys)) {
+                $context->buildViolation('builder.form.error.filter_layers')->atPath(\sprintf('filters[%s].layers', $index))->addViolation();
+            }
+        }
+    }
 
     /**
      * A start view needs the longitude, the latitude and the zoom.

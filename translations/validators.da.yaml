@@ -7,3 +7,5 @@ builder:
       boolean: Skriv true eller false på hver linje.
       view: Udfyld længdegrad, breddegrad og zoom, eller lad alle tre være tomme.
       no_layer: Kortet skal have mindst ét lag.
+      filter_layers: Ingen af lagene har feltet.
+      filter_values: Vælg et felt med koder eller ja og nej.

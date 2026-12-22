@@ -232,6 +232,20 @@ builder:
     filter: Fixed filter
     filter_help: The map shows only the places that match. Without conditions, the map shows all of the data set.
     filter_raw: The filter has groups, so the form cannot edit it. A save keeps it as it is.
+    map_filters: Filters on the map
+    map_filters_help: The user of the map can change a filter on the map. A filter reads a field with codes or yes and no in the data model of the layers.
+    map_filters_none: The data sets of the layers have no fields with codes or yes and no. You can write filters on the JSON step.
+    map_filters_raw: One of the filters reads different fields in the layers, so the form cannot edit the filters. A save keeps them as they are.
+    map_filter_heading: Filter %number%
+    map_filter_add: Add a filter to the map
+    map_filter_delete: Remove the filter
+    map_filter_delete_label: Remove the filter (filter %number%)
+    map_filter_path: Field
+    map_filter_label: Heading
+    map_filter_label_help: Without a heading, the filter gets the name of the field.
+    map_filter_codes: Values in the filter
+    map_filter_codes_help: Hold down Ctrl or Cmd to select more than one. Without a selected value, the filter gets all values.
+    map_filter_layers: "The filter applies to all layers with the field: %layers%."
     combine: The conditions
     combine_and: All conditions must match
     combine_or: At least one condition must match

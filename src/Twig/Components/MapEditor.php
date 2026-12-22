@@ -7,10 +7,12 @@ namespace App\Twig\Components;
 use App\Builder\DataSetChoices;
 use App\Builder\FieldSnapshot;
 use App\Builder\Form\ConditionData;
+use App\Builder\Form\FilterData;
 use App\Builder\Form\LayerData;
 use App\Builder\Form\MapData;
 use App\Builder\Form\MapFormMapper;
 use App\Builder\LayerDefaults;
+use App\Builder\ModelFilters;
 use App\Builder\PreviewStore;
 use App\Entity\MapConfiguration;
 use App\Form\LayerType;
@@ -53,6 +55,10 @@ use Symfony\UX\LiveComponent\LiveCollectionTrait;
  * the fields of the model with their labels. A field of the model gets its
  * format, the texts of its codes and its label from the model (see
  * FieldSnapshot), so the editor does not type them.
+ *
+ * The open filters of the map are on the layers step, below the layers. An
+ * open filter reads a field with codes or a yes-no field of the models of the
+ * layers (see ModelFilters).
  */
 #[AsLiveComponent]
 final class MapEditor extends AbstractController
@@ -91,6 +97,7 @@ final class MapEditor extends AbstractController
         'layers' => ['colour' => LayerData::DEFAULT_COLOUR, 'combine' => LayerData::COMBINE_AND, 'extra' => '{}', 'title' => ['extra' => '{}'], 'subtitle' => ['format' => 'text', 'extra' => '{}']],
         'detail' => ['format' => 'text', 'extra' => '{}'],
         'conditions' => ['operator' => '=', 'type' => ConditionData::TYPE_TEXT],
+        'filters' => ['type' => FilterData::TYPE_MULTISELECT, 'values' => '{}', 'dataValues' => '{}'],
     ];
 
     /**
@@ -177,6 +184,7 @@ final class MapEditor extends AbstractController
         private readonly LayerDefaults $layerDefaults,
         private readonly MapConfigParser $parser,
         private readonly FieldSnapshot $snapshot,
+        private readonly ModelFilters $modelFilters,
     ) {
     }
 
@@ -245,8 +253,8 @@ final class MapEditor extends AbstractController
             }
         }
         // An error of the map, for example "no layer", is above all the steps.
-        foreach ($form->get('layers') as $layer) {
-            if (count($layer->getErrors(true)) > 0) {
+        foreach ([...$form->get('layers'), ...$form->get('filters')] as $item) {
+            if (count($item->getErrors(true)) > 0) {
                 $steps[self::STEP_LAYERS] = true;
             }
         }
@@ -407,7 +415,8 @@ final class MapEditor extends AbstractController
 
     /**
      * Gives the fields of the layers the format, the texts of the codes and
-     * the label from the data model, before the form renders again. It runs
+     * the label from the data model, and the open filters their codes and
+     * layers (see ModelFilters), before the form renders again. It runs
      * before the form is submitted (see ComponentWithFormTrait), so the form
      * shows the new values at once.
      */
@@ -418,6 +427,33 @@ final class MapEditor extends AbstractController
         foreach ($this->layerValues() as $key => $layer) {
             $this->formValues['layers'][$key] = $this->snapshot->applyToFormValues($layer, $language);
         }
+
+        $filters = $this->formValues['filters'] ?? null;
+        foreach (\is_array($filters) ? array_filter($filters, \is_array(...)) : [] as $key => $filter) {
+            $this->formValues['filters'][$key] = $this->modelFilters->applyToFormValues($filter, $this->layerValues(), $language);
+        }
+    }
+
+    /**
+     * The choices of the field of an open filter: the fields with codes and
+     * the yes-no fields of the models of the layers.
+     *
+     * @return list<array{path: string, label: string}>
+     */
+    public function filterChoices(): array
+    {
+        return $this->modelFilters->choices($this->layerValues(), $this->language());
+    }
+
+    /**
+     * The field of an open filter in the models of the layers, and the layers
+     * that have the field, as key to label. Null if no layer has the field.
+     *
+     * @return array{field: FieldDefinition, layers: array<string, string>}|null
+     */
+    public function filterTarget(?string $path): ?array
+    {
+        return $this->modelFilters->target($this->layerValues(), $path, $this->language());
     }
 
     public function mount(?string $mapId = null): void
@@ -680,7 +716,7 @@ final class MapEditor extends AbstractController
     private function stepOfSchemaError(string $error): string
     {
         return match (true) {
-            1 === preg_match('#^/layers\b#', $error) => self::STEP_LAYERS,
+            1 === preg_match('#^/(layers|filters)\b#', $error) => self::STEP_LAYERS,
             1 === preg_match('#^/(view|zoomGate)\b#', $error) => self::STEP_VIEW,
             default => self::STEP_SETTINGS,
         };

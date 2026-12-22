@@ -65,7 +65,7 @@ config/packages/enter.yaml         The HTTP client for Enter
 config/packages/map_layer_defaults.yaml The defaults of a new layer in the builder, for each NGSI-LD type
 config/schema/map-config.v1.json   JSON Schema for config, version 1
 migrations/                        Doctrine migrations for MariaDB
-src/Builder/                       Import, export, embed code, the data sets, the layer defaults and the preview store
+src/Builder/                       Import, export, embed code, the data sets, the layer defaults, the open filters and the preview store
 src/Builder/Form/                  The data of the map form, and MapFormMapper between the form and config
 src/Command/                       Console commands, for example app:map-config:import
 src/Controller/CitizenLoginController.php The callback of the login of citizens, its logout and its logged-out page
